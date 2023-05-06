@@ -3,4 +3,4 @@
  * @date 5/1/23
  */
 
-#include "CStaticItem.h"
+#include "CStaticObject.h"

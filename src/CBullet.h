@@ -8,10 +8,12 @@
 
 #include "CDynamicObject.h"
 
+/**
+ * Derived class of CStaticObject representing a bullet
+ */
 class CBullet : public CDynamicObject {
-    CDynamicObject & move() override;
+    CPosition move() override;
     void print(std::ostream & os) override;
-
 };
 
 

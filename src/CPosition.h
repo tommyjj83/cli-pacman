@@ -7,9 +7,11 @@
 #define SEMESTRAL_CPOSITION_H
 
 #include "EDirection.h"
-#include <cstddef>
 #include <algorithm>
 
+/**
+ * Class representing position on the map
+ */
 class CPosition {
 public:
     CPosition (size_t x, size_t y)
@@ -28,8 +30,12 @@ public:
 
     ~CPosition() = default;
 
-    CPosition & update(const EDirection & direction);
-    CPosition & update(std::size_t new_x, std::size_t new_y);
+    /**
+     * Updates the position to a new one
+     * @param new_x New x coordinate
+     * @param new_y New y coordinate
+     */
+    void update(std::size_t new_x, std::size_t new_y);
 
   private:
     std::size_t m_X;

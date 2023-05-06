@@ -8,15 +8,14 @@
 
 #include <cstddef>
 
-enum class EDirection : size_t
-{
-    NONE = static_cast<size_t>( -1 ),
+enum class EDirection {
+    NONE = -1,
     UP = 0,
     RIGHT = 1,
     DOWN = 2,
     LEFT = 3,
 };
 
-constexpr const size_t DIRECTIONS = 4;
+constexpr const int DIRECTIONS = 4;
 
 #endif //SEMESTRAL_EDIRECTION_H

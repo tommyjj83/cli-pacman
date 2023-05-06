@@ -9,9 +9,12 @@
 
 #include "CDynamicObject.h"
 
+/**
+ * Derived class of dynamic object, representing a ghost
+ */
 class CGhost : public CDynamicObject {
   public:
-    CDynamicObject & move() override;
+    CPosition move() override;
     void print(std::ostream & os) override;
 };
 

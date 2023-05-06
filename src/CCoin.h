@@ -6,12 +6,17 @@
 #ifndef SEMESTRAL_CCOIN_H
 #define SEMESTRAL_CCOIN_H
 
-#include <cstddef>
-#include "CStaticItem.h"
+#include "CStaticObject.h"
 
-class CCoin : public CStaticItem {
+/**
+ * Derived class of CStaticObject representing a coin
+ */
+class CCoin : public CStaticObject {
   public:
-    CStaticItem & use();
+    void print(const CObjectsAppearance & appearance) override;
+    std::unique_ptr<CStaticObject> clone() const override;
+    bool use(const CDynamicObject & character) override;
+    bool pick(const CDynamicObject & character) override;
 };
 
 

@@ -6,12 +6,17 @@
 #ifndef SEMESTRAL_CCHERRY_H
 #define SEMESTRAL_CCHERRY_H
 
-#include "CStaticItem.h"
-#include <cstddef>
+#include "CStaticObject.h"
 
-class CCherry : public CStaticItem {
+/**
+ * Derived class of CStaticObject representing a cherry
+ */
+class CCherry : public CStaticObject {
   public:
-    CStaticItem & use();
+    void print(const CObjectsAppearance & appearance) override;
+    std::unique_ptr<CStaticObject> clone() const override;
+    bool use(const CDynamicObject & character);
+    bool pick(const CDynamicObject & character) override;
 };
 
 

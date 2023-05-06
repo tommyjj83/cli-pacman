@@ -7,9 +7,12 @@
 #define SEMESTRAL_CPACMAN_H
 
 #include "CDynamicObject.h"
-#include "CStaticItem.h"
+#include "CStaticObject.h"
 #include <map>
 
+/**
+ * Derived of CDynamicObject, represents the main protagonist, PacMan
+ */
 class CPacMan : public CDynamicObject {
   public:
     CPacMan(int lives, const CPosition & position)
@@ -19,11 +22,12 @@ class CPacMan : public CDynamicObject {
     CPacMan & operator= (const CPacMan & other) = delete;
     ~CPacMan() = default;
 
-    CDynamicObject & move() override;
+    CPosition move() override;
     void print(std::ostream & os) override;
 
   private:
-    std::map<std::string, CStaticItem> m_items;
+    /** @var CStatic items that are held by PacMan and can be used later */
+    std::map<std::string, CStaticObject> m_items;
 };
 
 

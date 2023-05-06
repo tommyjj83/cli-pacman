@@ -6,15 +6,20 @@
 #ifndef SEMESTRAL_CGUN_H
 #define SEMESTRAL_CGUN_H
 
-#include "CStaticItem.h"
+#include "CStaticObject.h"
 
-class CGun : public CStaticItem {
+/**
+ * Derived class of static object representing a gun
+ */
+class CGun : public CStaticObject {
   public:
     CGun(const CPosition & position, size_t time_left)
-    : CStaticItem(position, time_left) {}
+    : CStaticObject(position, time_left) {}
 
-    void print() override;
-    CStaticItem & use() override;
+    void print(const CObjectsAppearance & appearance) override;
+    std::unique_ptr<CStaticObject> clone() const override;
+    bool pick(const CDynamicObject & character) override;
+    bool use(const CDynamicObject & character) override;
 };
 
 
