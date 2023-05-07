@@ -4,3 +4,7 @@
  */
 
 #include "CTeleport.h"
+
+void CTeleport::print(std::ostream & os, const CObjectsAppearance & appearance) {
+    os << appearance.get_appearance(EObjects::TELEPORT);
+}

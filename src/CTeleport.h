@@ -8,7 +8,6 @@
 
 #include "CStaticObject.h"
 #include "CPosition.h"
-#include <cstddef>
 
 /**
  * Derived of CStaticObject, represents the teleport
@@ -21,9 +20,14 @@ class CTeleport : public CStaticObject {
 
     ~CTeleport() override = default;
 
-    void print(const CObjectsAppearance & appearance) override;
-    std::unique_ptr<CStaticObject> clone() const override;
+    void print(std::ostream & os, const CObjectsAppearance & appearance) override;
+
+    std::unique_ptr<CStaticObject> clone() const override {
+        return std::make_unique<CTeleport>(*this);
+    }
+
     bool pick(const CDynamicObject & character) override;
+
     bool use(const CDynamicObject & character) override;
 
   private:

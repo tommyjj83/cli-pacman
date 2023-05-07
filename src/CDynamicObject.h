@@ -22,29 +22,71 @@ class CDynamicObject {
     :   m_lives{lives},
         m_position{position} {};
     CDynamicObject(const CDynamicObject & other) = default;
-    CDynamicObject & operator= (const CDynamicObject & other) = delete;
+    CDynamicObject & operator= (const CDynamicObject & other) = default;
     virtual ~CDynamicObject() = default;
 
-    /**
-     * This method will print out this object on a map.
-     */
-    virtual void print(std::ostream & os) = 0;
+    virtual void print(std::ostream & os, const CObjectsAppearance & appearance) const = 0;
+
+    [[nodiscard]] virtual std::shared_ptr<CDynamicObject> clone() const = 0;
 
     /**
      * This method will determine next position of the object
      * @returns New position of an object
      */
-    virtual CPosition move() = 0;
+    virtual CPosition get_next_position() = 0;
 
     /**
      * Subtracts one live
+     * @returns True, if there are still some lives remaining, false otherwise
      */
-    void subtract_live();
+    bool subtract_live();
 
     /**
      * Adds one live
      */
     void add_live();
+
+    /**
+     * Checks is the object is still alive
+     * @returns Returns true if there some are lives remaining, false otherwise
+     */
+    [[nodiscard]] bool is_alive() const;
+
+    /**
+     * Picks up an item on a field, that the object is currently located on
+     * @return True, if picking was successful, false otherwise
+     */
+    virtual bool pick_item() = 0;
+
+    /**
+     * Handles situation, when an object hits a wall
+     */
+    virtual void hit_wall() = 0;
+
+    /**
+     * Sets new position of the object
+     * @param[in] new_position New position of the object
+     * @param[in] new_field Field, on which the object should be located from now
+     */
+    void set_position(const CPosition & new_position, std::weak_ptr<CField> new_field);
+
+    /**
+     * Position getter
+     * @returns Position of this object
+     */
+    [[nodiscard]] const CPosition & get_position() const;
+
+    /**
+     * Attack power setter
+     * @param[in] new_power New value of attack power
+     */
+    virtual void set_attack_power(size_t new_power) = 0;
+
+    /**
+     * Attack power getter
+     * @returns Returns attack power of this object
+     */
+    size_t get_attack_power() const;
 
   protected:
     /** @var Number of lives of this object */
@@ -53,8 +95,10 @@ class CDynamicObject {
     CPosition m_position;
     /** @var Weak pointer to a filed where is this object located */
     std::weak_ptr<CField> m_field;
-    /** @var direction of this object */
+    /** @var Direction of this object */
     EDirection m_direction = EDirection::NONE;
+    /** @var Describes how powerful attack does the object have. Object with higher power deals damage */
+    size_t m_attack_power;
 };
 
 

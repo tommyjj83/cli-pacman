@@ -35,6 +35,8 @@ private:
     std::unique_ptr<CGame> m_game;
     /** @var Stores all possible commands available for the player */
     std::map<ECommands, CCommand> m_commands;
+    /** @var Stores appearance of objects */
+    CObjectsAppearance m_appearance;
 
     /**
      * Initializes the application, sets up commands, and objects appearance.

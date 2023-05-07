@@ -4,3 +4,7 @@
  */
 
 #include "CGun.h"
+
+void CGun::print(std::ostream & os, const CObjectsAppearance & appearance) {
+    os << appearance.get_appearance(EObjects::GUN);
+}

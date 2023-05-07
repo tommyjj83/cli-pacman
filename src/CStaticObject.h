@@ -9,7 +9,6 @@
 #include "CPosition.h"
 #include "CObjectsAppearance.h"
 #include "CDynamicObject.h"
-#include <cstddef>
 #include <memory>
 
 /**
@@ -34,7 +33,7 @@ class CStaticObject {
     /**
      * This method will print out this object on a map.
      */
-    virtual void print(const CObjectsAppearance & appearance) = 0;
+    virtual void print(std::ostream & os, const CObjectsAppearance & appearance) = 0;
 
     /**
      * Clones this object.

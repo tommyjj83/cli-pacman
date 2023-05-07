@@ -13,8 +13,10 @@
  */
 class CCoin : public CStaticObject {
   public:
-    void print(const CObjectsAppearance & appearance) override;
-    std::unique_ptr<CStaticObject> clone() const override;
+    void print(std::ostream & os, const CObjectsAppearance & appearance) override;
+    std::unique_ptr<CStaticObject> clone() const override {
+        return std::make_unique<CCoin>(*this);
+    }
     bool use(const CDynamicObject & character) override;
     bool pick(const CDynamicObject & character) override;
 };

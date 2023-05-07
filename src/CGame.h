@@ -21,11 +21,46 @@ class CGame {
     CGame & operator= (const CGame & other) = delete;
     ~CGame() = default;
 
+    /**
+     * m_map getter
+     * @returns Returns m_map
+     */
+    [[nodiscard]] const CMap & get_map() const {
+        return m_map;
+    }
+
+    /**
+     * Function handles updates after every round
+     */
+    void update();
+
   private:
     /** @var A map on which the game is happening */
     CMap m_map;
     /** @var A vector storing CDynamicObjects that are currently present in the game */
-    std::vector<CDynamicObject> m_moving_objects;
+    std::vector<std::shared_ptr<CDynamicObject>> m_moving_objects;
+
+    /**
+     * Function deletes inactive objects from @m_moving_objects
+     */
+    void delete_inactive();
+
+    /**
+     * Function that handles picking up items
+     */
+    void pick_items();
+
+    /**
+     * Function that handles objects new positions after every round
+     */
+    void update_positions();
+
+    /**
+     * Function that handles collision of two objects
+     */
+    static void collision(CDynamicObject & first, CDynamicObject & second) ;
+
+    static void swap_positions(CDynamicObject & first, CDynamicObject & second) ;
 };
 
 

@@ -34,7 +34,7 @@ class CObjectsAppearance {
      * @param object Object which appearance should be determined
      * @returns Character representing given objects appearance
      */
-    char get_appearance(EObjects object);
+    char get_appearance(EObjects object) const;
 
   private:
     /** @var Map storing characters, that represent objects appearance */

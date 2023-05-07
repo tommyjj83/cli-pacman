@@ -37,7 +37,7 @@ class CInterface {
      * Prints out given map
      * @param map Map to be printed
      */
-    void print_map(const CMap & map) const;
+    void print_map(const CMap & map, const CObjectsAppearance & appearance) const;
 
     /**
      * Shows default prompt message

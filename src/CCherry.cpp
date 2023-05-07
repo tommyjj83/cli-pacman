@@ -4,3 +4,7 @@
  */
 
 #include "CCherry.h"
+
+void CCherry::print(std::ostream & os, const CObjectsAppearance & appearance) {
+    os << appearance.get_appearance(EObjects::CHERRY);
+}

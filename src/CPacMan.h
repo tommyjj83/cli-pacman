@@ -22,12 +22,23 @@ class CPacMan : public CDynamicObject {
     CPacMan & operator= (const CPacMan & other) = delete;
     ~CPacMan() = default;
 
-    CPosition move() override;
-    void print(std::ostream & os) override;
+    CPosition get_next_position() override;
+
+    void print(std::ostream & os, const CObjectsAppearance & appearance) const override;
+
+    [[nodiscard]] std::shared_ptr<CDynamicObject> clone() const override {
+        return std::make_shared<CPacMan>(*this);
+    }
+
+    bool pick_item() override;
+
+    void hit_wall() override;
+
+    void set_attack_power(size_t new_power) override;
 
   private:
     /** @var CStatic items that are held by PacMan and can be used later */
-    std::map<std::string, CStaticObject> m_items;
+    std::map<std::string, std::unique_ptr<CStaticObject>> m_items;
 };
 
 

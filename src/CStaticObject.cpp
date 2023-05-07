@@ -4,3 +4,9 @@
  */
 
 #include "CStaticObject.h"
+
+bool CStaticObject::operator--() {
+    m_time_left -= m_time_left == 0 ? 0 : 1;
+
+    return m_time_left != 0;
+}

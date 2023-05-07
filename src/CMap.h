@@ -36,9 +36,21 @@ class CMap {
      */
     bool position_is_valid(const CPosition & position) const;
 
+
+    /**
+     * This method returns field on given coordinates
+     * @param[in] position Position of desired field
+     * @throws std::out_of_range if indexes are not on the map
+     * @returns Field located on given coordinates
+     */
+    CField & get_field(const CPosition & position);
+
+
+    void print(std::ostream & os, const CObjectsAppearance & appearance) const;
+
   private:
     /** @var Stores fields of the map, position on the map corresponds with the indexes in this container */
-    std::vector<std::vector<CField>> m_fields;
+    std::vector<std::vector<std::shared_ptr<CField>>> m_fields;
 };
 
 

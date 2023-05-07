@@ -15,20 +15,22 @@
 class CPosition {
 public:
     CPosition (size_t x, size_t y)
-    :   m_X{x},
-        m_Y{y} {}
+    :   m_x{x},
+        m_y{y} {}
 
     CPosition(const CPosition & other) {
-        m_X = other.m_X;
-        m_Y = other.m_Y;
+        m_x = other.m_x;
+        m_y = other.m_y;
     }
 
     CPosition & operator= (CPosition other) {
-        std::swap(m_X, other.m_X);
-        std::swap(m_Y, other.m_Y);
+        std::swap(m_x, other.m_x);
+        std::swap(m_y, other.m_y);
     };
 
     ~CPosition() = default;
+
+    CPosition operator+ (const EDirection & direction);
 
     /**
      * Updates the position to a new one
@@ -37,9 +39,10 @@ public:
      */
     void update(std::size_t new_x, std::size_t new_y);
 
-  private:
-    std::size_t m_X;
-    std::size_t m_Y;
+    /** @var vertical coordinate */
+    std::size_t m_x;
+    /** @var horizontal coordinate */
+    std::size_t m_y;
 };
 
 

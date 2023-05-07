@@ -4,3 +4,9 @@
  */
 
 #include "CInterface.h"
+
+using namespace std;
+
+void CInterface::print_map(const CMap & map, const CObjectsAppearance & appearance) const {
+    map.print(m_os, appearance);
+}

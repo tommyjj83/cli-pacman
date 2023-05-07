@@ -4,3 +4,26 @@
  */
 
 #include "CPacMan.h"
+
+CPosition CPacMan::get_next_position() {
+    return m_position + m_direction;
+}
+
+
+bool CPacMan::pick_item() {}
+
+
+void CPacMan::hit_wall() {
+    // Do nothing
+}
+
+
+void CPacMan::print(std::ostream & os, const CObjectsAppearance & appearance) const {
+    os << appearance.get_appearance(EObjects::PACMAN);
+}
+
+
+void CPacMan::set_attack_power(size_t new_power = 1) {
+    m_attack_power = new_power;
+}
+

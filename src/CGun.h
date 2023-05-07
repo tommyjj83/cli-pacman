@@ -16,8 +16,10 @@ class CGun : public CStaticObject {
     CGun(const CPosition & position, size_t time_left)
     : CStaticObject(position, time_left) {}
 
-    void print(const CObjectsAppearance & appearance) override;
-    std::unique_ptr<CStaticObject> clone() const override;
+    void print(std::ostream & os, const CObjectsAppearance & appearance) override;
+    std::unique_ptr<CStaticObject> clone() const override {
+        return std::make_unique<CGun>(*this);
+    }
     bool pick(const CDynamicObject & character) override;
     bool use(const CDynamicObject & character) override;
 };
