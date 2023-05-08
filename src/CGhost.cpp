@@ -3,8 +3,8 @@
  * @date 5/1/23
  */
 
-#include "CGhost.h"
 #include <cstdlib>
+#include "CGhost.h"
 
 CPosition CGhost::get_next_position() {
     // Direction is changed, when wall is hit

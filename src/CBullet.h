@@ -3,8 +3,7 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_CBULLET_H
-#define SEMESTRAL_CBULLET_H
+#pragma once
 
 #include "CDynamicObject.h"
 
@@ -27,6 +26,3 @@ class CBullet : public CDynamicObject {
 
     void set_attack_power(size_t new_power) override;
 };
-
-
-#endif //SEMESTRAL_CBULLET_H

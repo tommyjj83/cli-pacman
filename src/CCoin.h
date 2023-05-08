@@ -3,8 +3,7 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_CCOIN_H
-#define SEMESTRAL_CCOIN_H
+#pragma once
 
 #include "CStaticObject.h"
 
@@ -14,12 +13,12 @@
 class CCoin : public CStaticObject {
   public:
     void print(std::ostream & os, const CObjectsAppearance & appearance) override;
-    std::unique_ptr<CStaticObject> clone() const override {
+
+    [[nodiscard]] std::unique_ptr<CStaticObject> clone() const override {
         return std::make_unique<CCoin>(*this);
     }
-    bool use(const CDynamicObject & character) override;
-    bool pick(const CDynamicObject & character) override;
+
+    bool use(CDynamicObject & character) override;
+
+    bool pick(CDynamicObject & character) override;
 };
-
-
-#endif //SEMESTRAL_CCOIN_H

@@ -3,7 +3,6 @@
  * @date 5/1/23
  */
 
-
 #include "CGame.h"
 
 using namespace std;
@@ -13,6 +12,7 @@ void CGame::update() {
     pick_items();
     delete_inactive();
 }
+
 
 void CGame::delete_inactive() {
     vector<shared_ptr<CDynamicObject>> new_vector;
@@ -25,6 +25,7 @@ void CGame::delete_inactive() {
 
     m_moving_objects = new_vector;
 }
+
 
 void CGame::pick_items() {
     for (auto & character : m_moving_objects) {

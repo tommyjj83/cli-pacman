@@ -3,13 +3,12 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_CSTATICOBJECT_H
-#define SEMESTRAL_CSTATICOBJECT_H
+#pragma once
 
+#include <memory>
 #include "CPosition.h"
 #include "CObjectsAppearance.h"
 #include "CDynamicObject.h"
-#include <memory>
 
 /**
  * This class represents object, that can appear on the map of the game and has no movement.
@@ -21,7 +20,9 @@ class CStaticObject {
         m_time_left{time_left} {};
 
     CStaticObject(const CStaticObject & other) = default;
+
     CStaticObject & operator= (const CStaticObject & other) = delete;
+
     virtual ~CStaticObject() = default;
 
     /**
@@ -43,17 +44,17 @@ class CStaticObject {
 
     /**
      * Takes action, when a @character steps on field with this object
-     * @param character Dynamic object that stepped on this static object
+     * @param[out] character Dynamic object that stepped on this static object
      * @returns Returns true if it was picked up, false otherwise
      */
-    virtual bool pick(const CDynamicObject & character) = 0;
+    virtual bool pick(CDynamicObject & character) = 0;
 
     /**
      * Handles situation, when this object should be used
-     * @param character Character on who this object should be applied
+     * @param[out] character Character on which this object should be applied
      * @returns Returns true, if it was applied successfully, false otherwise
      */
-    virtual bool use(const CDynamicObject & character) = 0;
+    virtual bool use(CDynamicObject & character) = 0;
 
   private:
     /** @var Time it has left until it will disappear from the map */
@@ -61,6 +62,3 @@ class CStaticObject {
     /** @var Where does it appear on the map. Stores its position */
     CPosition m_position;
 };
-
-
-#endif //SEMESTRAL_CSTATICOBJECT_H

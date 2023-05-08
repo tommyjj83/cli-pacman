@@ -3,15 +3,14 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_CDYNAMICOBJECT_H
-#define SEMESTRAL_CDYNAMICOBJECT_H
+#pragma once
 
+#include <memory>
+#include <ostream>
 #include "CPosition.h"
 #include "EDirection.h"
 #include "CField.h"
 #include "CObjectsAppearance.h"
-#include <ostream>
-#include <memory>
 
 /**
  * Class representing dynamic object, that can appear on the map and is able to move
@@ -20,9 +19,13 @@ class CDynamicObject {
   public:
     CDynamicObject(size_t lives, const CPosition & position)
     :   m_lives{lives},
-        m_position{position} {};
+        m_position{position},
+        m_attack_power{} {};
+
     CDynamicObject(const CDynamicObject & other) = default;
+
     CDynamicObject & operator= (const CDynamicObject & other) = default;
+
     virtual ~CDynamicObject() = default;
 
     virtual void print(std::ostream & os, const CObjectsAppearance & appearance) const = 0;
@@ -54,7 +57,7 @@ class CDynamicObject {
 
     /**
      * Picks up an item on a field, that the object is currently located on
-     * @return True, if picking was successful, false otherwise
+     * @returns True, if picking was successful, false otherwise
      */
     virtual bool pick_item() = 0;
 
@@ -86,7 +89,7 @@ class CDynamicObject {
      * Attack power getter
      * @returns Returns attack power of this object
      */
-    size_t get_attack_power() const;
+    [[nodiscard]] size_t get_attack_power() const;
 
   protected:
     /** @var Number of lives of this object */
@@ -100,6 +103,3 @@ class CDynamicObject {
     /** @var Describes how powerful attack does the object have. Object with higher power deals damage */
     size_t m_attack_power;
 };
-
-
-#endif //SEMESTRAL_CDYNAMICOBJECT_H

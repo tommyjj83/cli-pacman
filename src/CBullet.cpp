@@ -15,9 +15,11 @@ void CBullet::hit_wall() {
     m_lives = 0;
 }
 
+
 void CBullet::print(std::ostream & os, const CObjectsAppearance & appearance) const {
     os << appearance.get_appearance("BULLET");
 }
+
 
 void CBullet::set_attack_power(size_t new_power = 3) {
     m_attack_power = new_power;

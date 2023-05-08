@@ -8,9 +8,9 @@
 using namespace std;
 
 void CMap::print(std::ostream & os, const CObjectsAppearance & appearance) const {
-    for (size_t vertical = 0; vertical < m_fields.size(); vertical++) {
+    for (const auto & m_field : m_fields) {
         for (size_t horizontal = 0; horizontal < m_fields[0].size(); horizontal++) {
-            m_fields[vertical][horizontal]->print(os, appearance);
+            m_field[horizontal]->print(os, appearance);
         }
 
         os << '\n';

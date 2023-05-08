@@ -3,8 +3,7 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_CGUN_H
-#define SEMESTRAL_CGUN_H
+#pragma once
 
 #include "CStaticObject.h"
 
@@ -13,16 +12,13 @@
  */
 class CGun : public CStaticObject {
   public:
-    CGun(const CPosition & position, size_t time_left)
-    : CStaticObject(position, time_left) {}
-
     void print(std::ostream & os, const CObjectsAppearance & appearance) override;
-    std::unique_ptr<CStaticObject> clone() const override {
+
+    [[nodiscard]] std::unique_ptr<CStaticObject> clone() const override {
         return std::make_unique<CGun>(*this);
     }
-    bool pick(const CDynamicObject & character) override;
-    bool use(const CDynamicObject & character) override;
+
+    bool pick(CDynamicObject & character) override;
+
+    bool use(CDynamicObject & character) override;
 };
-
-
-#endif //SEMESTRAL_CGUN_H

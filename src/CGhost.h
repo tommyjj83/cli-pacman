@@ -3,9 +3,7 @@
  * @date 5/1/23
  */
 
-
-#ifndef SEMESTRAL_CGHOST_H
-#define SEMESTRAL_CGHOST_H
+#pragma once
 
 #include "CDynamicObject.h"
 
@@ -28,6 +26,3 @@ class CGhost : public CDynamicObject {
 
     void set_attack_power(size_t new_power) override;
 };
-
-
-#endif //SEMESTRAL_CGHOST_H

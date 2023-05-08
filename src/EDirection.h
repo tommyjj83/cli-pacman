@@ -3,10 +3,7 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_EDIRECTION_H
-#define SEMESTRAL_EDIRECTION_H
-
-#include <cstddef>
+#pragma once
 
 enum class EDirection {
     NONE = -1,
@@ -17,5 +14,3 @@ enum class EDirection {
 };
 
 constexpr const int DIRECTIONS = 4;
-
-#endif //SEMESTRAL_EDIRECTION_H

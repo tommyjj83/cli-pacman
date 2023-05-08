@@ -9,6 +9,7 @@ void CCommand::Execute(std::unique_ptr<CGame> & game, std::unique_ptr<CInterface
     m_function(game, interface);
 }
 
+
 std::string CCommand::get_name() const {
     return m_name;
 }

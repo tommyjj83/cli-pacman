@@ -29,6 +29,6 @@ void CApplication::shut_down() {
 }
 
 
-void CApplication::add_command(const CCommand & command) {
-    m_commands.emplace(command.get_name(), command);
+bool CApplication::add_command(const CCommand & command) {
+    return m_commands.emplace(command.get_name(), command).second;
 }

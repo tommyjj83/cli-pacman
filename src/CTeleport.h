@@ -3,8 +3,7 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_CTELEPORT_H
-#define SEMESTRAL_CTELEPORT_H
+#pragma once
 
 #include "CStaticObject.h"
 #include "CPosition.h"
@@ -26,14 +25,11 @@ class CTeleport : public CStaticObject {
         return std::make_unique<CTeleport>(*this);
     }
 
-    bool pick(const CDynamicObject & character) override;
+    bool pick(CDynamicObject & character) override;
 
-    bool use(const CDynamicObject & character) override;
+    bool use(CDynamicObject & character) override;
 
   private:
     /** @var Stores the second end of this teleport. */
     CPosition m_second_position;
 };
-
-
-#endif //SEMESTRAL_CTELEPORT_H

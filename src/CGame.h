@@ -3,14 +3,13 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_CGAME_H
-#define SEMESTRAL_CGAME_H
+#pragma once
 
+#include <memory>
+#include <vector>
 #include "CMap.h"
 #include "CDynamicObject.h"
 #include "CPacMan.h"
-#include <vector>
-#include <memory>
 
 /**
  * Class representing a single game
@@ -18,12 +17,15 @@
 class CGame {
   public:
     CGame() = default;
+
     CGame(const CGame & other) = default;
+
     CGame & operator= (const CGame & other) = delete;
+
     ~CGame() = default;
 
     /**
-     * m_map getter
+     * Map getter
      * @returns Returns m_map
      */
     [[nodiscard]] const CMap & get_map() const {
@@ -64,8 +66,10 @@ class CGame {
      */
     static void collision(CDynamicObject & first, CDynamicObject & second) ;
 
+    /**
+     * Swaps positions of two objects, not changing anything else
+     * @param[in, out] first First object
+     * @param[in, out] second Second object
+     */
     static void swap_positions(CDynamicObject & first, CDynamicObject & second) ;
 };
-
-
-#endif //SEMESTRAL_CGAME_H

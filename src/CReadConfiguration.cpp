@@ -3,15 +3,15 @@
  * @date 5/6/23
  */
 
-#include "CReadConfiguration.h"
 #include <fstream>
+#include "CReadConfiguration.h"
 
 using namespace std;
 
 void CReadConfiguration::load_configuration(const CInterface & interface, CObjectsAppearance & appearance) const {}
 
 
-CMap CReadConfiguration::load_map(const CInterface & interface, const CObjectsAppearance & appearance) const {
+CMap CReadConfiguration::load_map(const CInterface & interface, const CObjectsAppearance & appearance) {
     ifstream input_file("map_config.txt", ios::in);
 
     if (!input_file) {
@@ -27,7 +27,7 @@ CMap CReadConfiguration::load_map(const CInterface & interface, const CObjectsAp
         lines.emplace_back(line);
     }
 
-    if (lines.size() < 0) {
+    if (lines.empty()) {
         throw logic_error("Invalid height of map error.");
     }
 

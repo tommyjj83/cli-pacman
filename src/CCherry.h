@@ -3,8 +3,7 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_CCHERRY_H
-#define SEMESTRAL_CCHERRY_H
+#pragma once
 
 #include "CStaticObject.h"
 
@@ -14,12 +13,12 @@
 class CCherry : public CStaticObject {
   public:
     void print(std::ostream & os, const CObjectsAppearance & appearance) override;
-    std::unique_ptr<CStaticObject> clone() const override {
+
+    [[nodiscard]] std::unique_ptr<CStaticObject> clone() const override {
         return std::make_unique<CCherry>(*this);
     }
-    bool use(const CDynamicObject & character);
-    bool pick(const CDynamicObject & character) override;
+
+    bool use(CDynamicObject & character);
+
+    bool pick(CDynamicObject & character) override;
 };
-
-
-#endif //SEMESTRAL_CCHERRY_H

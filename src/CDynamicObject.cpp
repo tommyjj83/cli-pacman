@@ -26,9 +26,11 @@ void CDynamicObject::set_position(const CPosition & new_position, std::weak_ptr<
     m_field = std::move(new_field);
 }
 
+
 const CPosition & CDynamicObject::get_position() const {
     return m_position;
 }
+
 
 size_t CDynamicObject::get_attack_power() const {
     return m_attack_power;

@@ -5,10 +5,10 @@
 
 #pragma once
 
-#include <ostream>
 #include <istream>
-#include <vector>
+#include <ostream>
 #include <string>
+#include <vector>
 #include "CGame.h"
 #include "CCommandKeys.h"
 
@@ -25,7 +25,9 @@ class CInterface {
     }
 
     CInterface(const CInterface & other) = default;
+
     CInterface & operator= (const CInterface & other) = delete;
+
     ~CInterface() = default;
 
 
@@ -36,13 +38,13 @@ class CInterface {
 
     /**
      * Prints status of the game
-     * @param game Game, which status should be printed
+     * @param[in] game Game, which status should be printed
      */
     void print_game_state(const CGame & game) const;
 
     /**
      * Prints out given map
-     * @param map Map to be printed
+     * @param[in] map Map to be printed
      */
     void print_map(const CMap & map) const;
 
@@ -53,7 +55,7 @@ class CInterface {
 
     /**
      * Prints out a given message.
-     * @param message Message to be printed
+     * @param[in] message Message to be printed
      */
     void print_message(const std::string & message) const;
 

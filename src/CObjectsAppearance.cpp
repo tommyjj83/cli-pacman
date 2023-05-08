@@ -42,4 +42,3 @@ char CObjectsAppearance::get_appearance(const std::string & object) const {
 
     return itr->second;
 }
-

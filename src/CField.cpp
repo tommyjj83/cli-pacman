@@ -11,9 +11,9 @@ void CField::print(std::ostream & os, const CObjectsAppearance & appearance) con
     } else if (m_static_object) {   // Secondly the static object
         m_static_object->print(os, appearance);
     } else if (!m_is_accessible) {  // It's wall
-        os << appearance.get_appearance(EObjects::WALL);
+        os << appearance.get_appearance("WALL");
     } else {    // Empty field
-        os << appearance.get_appearance(EObjects::EMPTY_FIELD);
+        os << appearance.get_appearance("EMPTY_FIELD");
     }
 }
 

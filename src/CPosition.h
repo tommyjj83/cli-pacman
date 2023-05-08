@@ -3,11 +3,10 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_CPOSITION_H
-#define SEMESTRAL_CPOSITION_H
+#pragma once
 
-#include "EDirection.h"
 #include <algorithm>
+#include "EDirection.h"
 
 /**
  * Class representing position on the map
@@ -26,16 +25,23 @@ public:
     CPosition & operator= (CPosition other) {
         std::swap(m_x, other.m_x);
         std::swap(m_y, other.m_y);
+
+        return *this;
     };
 
     ~CPosition() = default;
 
+    /**
+     * Changes position according to the direction
+     * @param[in] direction Direction in which is the object moving
+     * @return
+     */
     CPosition operator+ (const EDirection & direction);
 
     /**
      * Updates the position to a new one
-     * @param new_x New x coordinate
-     * @param new_y New y coordinate
+     * @param[in] new_x New x coordinate
+     * @param[in] new_y New y coordinate
      */
     void update(std::size_t new_x, std::size_t new_y);
 
@@ -44,6 +50,3 @@ public:
     /** @var horizontal coordinate */
     std::size_t m_y;
 };
-
-
-#endif //SEMESTRAL_CPOSITION_H

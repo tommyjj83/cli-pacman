@@ -6,8 +6,8 @@
 #pragma once
 
 #include <functional>
-#include <string>
 #include <memory>
+#include <string>
 #include "CApplication.h"
 
 /**
@@ -32,7 +32,7 @@ class CCommand {
      * Name of the command getter
      * @returns Name of the command
      */
-    std::string get_name() const;
+    [[nodiscard]] std::string get_name() const;
 
   private:
     /** @var Function of this command */
@@ -42,4 +42,3 @@ class CCommand {
     /** @var Description of function of the command */
     std::string m_description;
 };
-
