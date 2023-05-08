@@ -36,9 +36,21 @@ class CPacMan : public CDynamicObject {
 
     void set_attack_power(size_t new_power) override;
 
+    /**
+     * Changes PacMans direction
+     * @param new_direction New PacMans direction
+     */
+    void change_direction(const EDirection & new_direction);
+
+    /**
+     * Checks if PacMan has a gun, and if so deletes it from items and uses it
+     * @returns True, if there was a gun, false otherwise
+     */
+    bool shoot();
+
   private:
     /** @var CStatic items that are held by PacMan and can be used later */
-    std::map<std::string, std::unique_ptr<CStaticObject>> m_items;
+    std::multimap<std::string, std::unique_ptr<CStaticObject>> m_items;
 };
 
 

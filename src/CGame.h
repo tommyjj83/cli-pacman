@@ -8,6 +8,7 @@
 
 #include "CMap.h"
 #include "CDynamicObject.h"
+#include "CPacMan.h"
 #include <vector>
 #include <memory>
 
@@ -33,6 +34,9 @@ class CGame {
      * Function handles updates after every round
      */
     void update();
+
+    /** @var Pointer to the main character */
+    std::shared_ptr<CPacMan> m_pacman;
 
   private:
     /** @var A map on which the game is happening */

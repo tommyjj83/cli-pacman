@@ -22,8 +22,15 @@ void CObjectsAppearance::initialize_default() {
 }
 
 
-bool CObjectsAppearance::change(const std::string & object, char new_value) {
-    m_appearances.insert_or_assign(object, new_value);
+bool CObjectsAppearance::change_appearance(const std::string & object, char new_value) {
+    auto itr = m_appearances.find(object);
+    if (itr == m_appearances.end()) {
+        return false;
+    }
+
+    itr->second = new_value;
+
+    return true;
 }
 
 

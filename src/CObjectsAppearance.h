@@ -26,7 +26,7 @@ class CObjectsAppearance {
      * @param[in] new_value Value (character), which should be used as @object appearance
      * @returns Returns true, if change was successful, false otherwise
      */
-    bool change(const std::string & object, char new_value);
+    bool change_appearance(const std::string & object, char new_value);
 
     /**
      * Searches and returns appearance of given object

@@ -7,6 +7,6 @@
 
 using namespace std;
 
-void CInterface::print_map(const CMap & map, const CObjectsAppearance & appearance) const {
-    map.print(m_os, appearance);
+void CInterface::print_map(const CMap & map) const {
+    map.print(m_os, m_appearance);
 }

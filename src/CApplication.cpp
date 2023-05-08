@@ -3,18 +3,32 @@
  * @date 5/1/23
  */
 
-#include "CApplication.h"
 #include <string>
+#include "CApplication.h"
 
 using namespace std;
 
 void CApplication::run() {
-    interface.print_map(m_game->get_map(), m_appearance);
-    interface.print_prompt_message();
+    m_interface->print_map(m_game->get_map());
+    m_interface->print_prompt_message();
 
-    std::vector<string> user_commands = interface.get_input();
+    std::vector<string> user_commands = m_interface->get_input();
 
     // TODO commands
 
     m_game->update();
+
+    if (!m_is_running) {
+        return;
+    }
+}
+
+
+void CApplication::shut_down() {
+    m_is_running = false;
+}
+
+
+void CApplication::add_command(const CCommand & command) {
+    m_commands.emplace(command.get_name(), command);
 }

@@ -3,14 +3,14 @@
  * @date 5/6/23
  */
 
-#ifndef SEMESTRAL_CINTERFACE_H
-#define SEMESTRAL_CINTERFACE_H
+#pragma once
 
 #include <ostream>
 #include <istream>
 #include <vector>
 #include <string>
 #include "CGame.h"
+#include "CCommandKeys.h"
 
 /**
  * This class takes care of communication with user. Handles IO actions.
@@ -19,7 +19,14 @@ class CInterface {
   public:
     CInterface(std::istream & is, std::ostream & os)
     :   m_is{is},
-        m_os{os} {}
+        m_os{os} {
+        m_appearance.initialize_default();
+        m_command_keys.initialize_default();
+    }
+
+    CInterface(const CInterface & other) = default;
+    CInterface & operator= (const CInterface & other) = delete;
+    ~CInterface() = default;
 
 
     /**
@@ -37,7 +44,7 @@ class CInterface {
      * Prints out given map
      * @param map Map to be printed
      */
-    void print_map(const CMap & map, const CObjectsAppearance & appearance) const;
+    void print_map(const CMap & map) const;
 
     /**
      * Shows default prompt message
@@ -61,7 +68,8 @@ class CInterface {
     std::istream & m_is;
     /** @var Output stream */
     std::ostream & m_os;
+    /** @var Stores appearance of objects */
+    CObjectsAppearance m_appearance;
+    /** @var Stores keys of each command */
+    CCommandKeys m_command_keys;
 };
-
-
-#endif //SEMESTRAL_CINTERFACE_H

@@ -27,3 +27,12 @@ void CPacMan::set_attack_power(size_t new_power = 1) {
     m_attack_power = new_power;
 }
 
+
+void CPacMan::change_direction(const EDirection & new_direction) {
+    m_direction = new_direction;
+}
+
+
+bool CPacMan::shoot() {
+    // TODO shooting
+}

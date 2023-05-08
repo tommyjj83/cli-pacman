@@ -3,13 +3,11 @@
  * @date 5/1/23
  */
 
-#ifndef SEMESTRAL_CAPPLICATION_H
-#define SEMESTRAL_CAPPLICATION_H
+#pragma once
 
 #include "CGame.h"
 #include "CInterface.h"
 #include "CCommand.h"
-#include "ECommands.h"
 #include <memory>
 #include <map>
 
@@ -28,21 +26,26 @@ class CApplication {
      */
     void run();
 
-private:
+    /**
+     * Turns the application down
+     */
+    void shut_down();
+
+  private:
     /** @var This object is responsible for the communication with the player */
-    CInterface interface;
+    std::unique_ptr<CInterface> m_interface;
     /** @var This object covers the game and its aspects. See @CGame */
     std::unique_ptr<CGame> m_game;
     /** @var Stores all possible commands available for the player */
-    std::map<ECommands, CCommand> m_commands;
-    /** @var Stores appearance of objects */
-    CObjectsAppearance m_appearance;
+    std::map<std::string, CCommand> m_commands;
+
+    /** @var Signalizes if the application should be running */
+    bool m_is_running = true;
 
     /**
      * Initializes the application, sets up commands, and objects appearance.
      */
     void init();
+
+    void add_command(const CCommand & command);
 };
-
-
-#endif //SEMESTRAL_CAPPLICATION_H
