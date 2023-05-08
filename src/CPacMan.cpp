@@ -19,7 +19,7 @@ void CPacMan::hit_wall() {
 
 
 void CPacMan::print(std::ostream & os, const CObjectsAppearance & appearance) const {
-    os << appearance.get_appearance(EObjects::PACMAN);
+    os << appearance.get_appearance("PACMAN");
 }
 
 

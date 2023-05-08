@@ -18,7 +18,7 @@ bool CGhost::pick_item() {
 
 
 void CGhost::print(std::ostream & os, const CObjectsAppearance & appearance) const {
-    os << appearance.get_appearance(EObjects::GHOST);
+    os << appearance.get_appearance("GHOST");
 }
 
 

@@ -39,7 +39,7 @@ class CStaticObject {
      * Clones this object.
      * @returns unique_ptr of this object
      */
-    virtual std::unique_ptr<CStaticObject> clone() const = 0;
+    [[nodiscard]] virtual std::unique_ptr<CStaticObject> clone() const = 0;
 
     /**
      * Takes action, when a @character steps on field with this object

@@ -22,7 +22,7 @@ class CTeleport : public CStaticObject {
 
     void print(std::ostream & os, const CObjectsAppearance & appearance) override;
 
-    std::unique_ptr<CStaticObject> clone() const override {
+    [[nodiscard]] std::unique_ptr<CStaticObject> clone() const override {
         return std::make_unique<CTeleport>(*this);
     }
 

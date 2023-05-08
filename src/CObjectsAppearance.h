@@ -3,11 +3,10 @@
  * @date 5/6/23
  */
 
-#ifndef SEMESTRAL_COBJECTSAPPEARANCE_H
-#define SEMESTRAL_COBJECTSAPPEARANCE_H
+#pragma once
 
-#include "EObjects.h"
 #include <map>
+#include <string>
 
 /**
  * Class storing information about how does each object look like
@@ -17,29 +16,27 @@ class CObjectsAppearance {
     CObjectsAppearance() = default;
 
     /**
-     * Loads the map with the appearance with default values
+     * Initializes objects appearance with default values, all previous configuration will be overwritten
      */
-    void initialize();
+    void initialize_default();
 
     /**
      * Changes given object appearance
-     * @param object Object, which appearance should be changed
-     * @param new_value Value (character), which should be used as @object appearance
+     * @param[in] object Object, which appearance should be changed
+     * @param[in] new_value Value (character), which should be used as @object appearance
      * @returns Returns true, if change was successful, false otherwise
      */
-    bool change(EObjects object, char new_value);
+    bool change(const std::string & object, char new_value);
 
     /**
      * Searches and returns appearance of given object
-     * @param object Object which appearance should be determined
+     * @param[in] object Object which appearance should be determined
+     * @throw std::invalid_argument if appearance of given object is not found
      * @returns Character representing given objects appearance
      */
-    char get_appearance(EObjects object) const;
+    [[nodiscard]] char get_appearance(const std::string & object) const;
 
   private:
     /** @var Map storing characters, that represent objects appearance */
-    std::map<EObjects, char> m_characters;
+    std::map<std::string, char> m_appearances;
 };
-
-
-#endif //SEMESTRAL_COBJECTSAPPEARANCE_H
