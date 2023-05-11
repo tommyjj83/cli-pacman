@@ -14,8 +14,8 @@
  */
 class CPacMan : public CDynamicObject {
   public:
-    CPacMan(int lives, const CPosition & position)
-    :   CDynamicObject(lives, position),
+    CPacMan(size_t lives, size_t attack_power)
+    :   CDynamicObject(lives, attack_power),
         m_items{} {};
 
     CPacMan(const CPacMan & other) = default;

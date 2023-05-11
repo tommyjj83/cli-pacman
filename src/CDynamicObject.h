@@ -17,10 +17,10 @@
  */
 class CDynamicObject {
   public:
-    CDynamicObject(size_t lives, const CPosition & position)
+    CDynamicObject(size_t lives, size_t attack_power)
     :   m_lives{lives},
-        m_position{position},
-        m_attack_power{} {};
+        m_position{},
+        m_attack_power{attack_power} {};
 
     CDynamicObject(const CDynamicObject & other) = default;
 
@@ -93,7 +93,7 @@ class CDynamicObject {
 
   protected:
     /** @var Number of lives of this object */
-    size_t m_lives;
+    size_t m_lives = 0;
     /** @var Position, where is this object located */
     CPosition m_position;
     /** @var Weak pointer to a filed where is this object located */

@@ -16,9 +16,12 @@
  */
 class CGame {
   public:
-    CGame() = default;
+    CGame()
+    :   m_moving_objects{},
+        m_pacman{},
+        m_map{} {};
 
-    CGame(const CGame & other) = default;
+    CGame(const CGame & other) = delete;
 
     CGame & operator= (const CGame & other) = delete;
 
@@ -28,9 +31,19 @@ class CGame {
      * Map getter
      * @returns Returns m_map
      */
-    [[nodiscard]] const CMap & get_map() const {
-        return m_map;
-    }
+    [[nodiscard]] const CMap & get_map() const;
+
+    /**
+     * Map setter
+     * @param[in] new_map New map to be assigned
+     */
+    void set_map(const CMap & new_map);
+
+    /**
+     * Adds a moving object into the game
+     * @param[in] object Shared pointer to CDynamicObject object to be added
+     */
+    void add_moving_object(std::shared_ptr<CDynamicObject> object);
 
     /**
      * Function handles updates after every round
@@ -42,7 +55,7 @@ class CGame {
 
   private:
     /** @var A map on which the game is happening */
-    CMap m_map;
+    std::unique_ptr<CMap> m_map;
     /** @var A vector storing CDynamicObjects that are currently present in the game */
     std::vector<std::shared_ptr<CDynamicObject>> m_moving_objects;
 

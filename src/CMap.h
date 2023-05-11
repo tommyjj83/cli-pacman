@@ -16,6 +16,20 @@ class CMap {
   public:
     CMap() = default;
 
+    /**
+     * Constructor pre-initializes a map of given dimensions
+     * @param[in] height Height of the map
+     * @param[in] width Width of the map
+     */
+    CMap(size_t height, size_t width)
+    :   m_fields{} {
+        m_fields.resize(height);
+
+        for (auto & row : m_fields) {
+            row.resize(width);
+        }
+    }
+
     CMap(const CMap & other) = default;
 
     CMap & operator= (const CMap & other) = delete;
@@ -44,7 +58,15 @@ class CMap {
      * @throws std::out_of_range if indexes are not on the map
      * @returns Field located on given coordinates
      */
-    CField & get_field(const CPosition & position);
+    [[nodiscard]] CField & get_field(const CPosition & position) const;
+
+    /**
+     * Places given field on the map on the position specified. Checks the validity of the position
+     * @param[in] position Position, on which the field should be placed
+     * @param[in] field_to_add Shared pointer on a filed to be added
+     * @returns True, if the position was on the map, so it was added, false otherwise
+     */
+    bool set_field(const CPosition & position, std::shared_ptr<CField> field_to_add);
 
     /**
      * Prints out the map

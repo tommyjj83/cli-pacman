@@ -65,6 +65,11 @@ class CInterface {
      */
     std::vector<std::string> get_input() const;
 
+    /**
+     * Prints out appearances of all objects.
+     */
+    void print_appearances() const;
+
   private:
     /** @var Input stream */
     std::istream & m_is;

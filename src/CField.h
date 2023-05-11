@@ -35,9 +35,9 @@ class CField {
 
     /**
      * Adds a dynamic object that is currently located on this field
-     * @param[in] object Object that should be added
+     * @param[in] object Weak pointer to an object, that should be added
      */
-    void add_dynamic_object(const CDynamicObject & object);
+    void add_dynamic_object(std::weak_ptr<CDynamicObject> object);
 
     /**
      * Deletes a dynamic object that is currently located on this field
@@ -46,10 +46,9 @@ class CField {
 
     /**
      * Gets a dynamic object that is currently located on this field.
-     * @throws std::logic_error if there is no dynamic object on this field
-     * @return The wanted dynamic object
+     * @returns Shared pointer to the object currently located on this field, nullptr if no object is on this field
      */
-    CDynamicObject & get_dynamic_object();
+    std::shared_ptr<CDynamicObject> get_dynamic_object();
 
     /**
      * Prints out the field according to its state
@@ -77,6 +76,12 @@ class CField {
      * @return True, if object of given type is present, false otherwise
      */
     [[nodiscard]] bool is_occupied(bool dynamic) const ;
+
+    /**
+     * Sets this field to either accessible or not accessible
+     * @param[in] accessible True, if field should be accessible, false otherwise
+     */
+    void set_accessibility(bool accessible);
 
   private:
     /** @var Static object lying on this field */

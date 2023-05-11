@@ -12,6 +12,11 @@
  */
 class CCoin : public CStaticObject {
   public:
+    CCoin(const CPosition & position, size_t time_left)
+            :   CStaticObject{position, time_left} {}
+
+    ~CCoin() override = default;
+
     void print(std::ostream & os, const CObjectsAppearance & appearance) override;
 
     [[nodiscard]] std::unique_ptr<CStaticObject> clone() const override {

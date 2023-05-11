@@ -12,6 +12,11 @@
  */
 class CGun : public CStaticObject {
   public:
+    CGun(const CPosition & position, size_t time_left)
+            :   CStaticObject{position, time_left} {}
+
+    ~CGun() override = default;
+
     void print(std::ostream & os, const CObjectsAppearance & appearance) override;
 
     [[nodiscard]] std::unique_ptr<CStaticObject> clone() const override {

@@ -23,7 +23,7 @@ void CPacMan::print(std::ostream & os, const CObjectsAppearance & appearance) co
 }
 
 
-void CPacMan::set_attack_power(size_t new_power = 1) {
+void CPacMan::set_attack_power(size_t new_power) {
     m_attack_power = new_power;
 }
 

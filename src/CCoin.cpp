@@ -8,3 +8,14 @@
 void CCoin::print(std::ostream & os, const CObjectsAppearance & appearance) {
     os << appearance.get_appearance("COIN");
 }
+
+
+bool CCoin::use(CDynamicObject & character) {
+    return false;
+}
+
+
+bool CCoin::pick(CDynamicObject & character) {
+    return false;
+}
+

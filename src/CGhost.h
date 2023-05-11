@@ -12,6 +12,9 @@
  */
 class CGhost : public CDynamicObject {
   public:
+    CGhost(size_t lives, size_t attack_power)
+    :   CDynamicObject(lives, attack_power) {};
+
     void print(std::ostream & os, const CObjectsAppearance & appearance) const override;
 
     [[nodiscard]] std::shared_ptr<CDynamicObject> clone() const override {

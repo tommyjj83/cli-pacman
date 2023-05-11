@@ -19,18 +19,33 @@ void CObjectsAppearance::initialize_default() {
     m_appearances.emplace("GUN", 'G');
     m_appearances.emplace("PACMAN", '<');
     m_appearances.emplace("WALL", '#');
+
+    m_objects.clear();
+
+    m_objects.emplace('-', "BULLET");
+    m_objects.emplace('9', "CHERRY");
+    m_objects.emplace('.', "COIN");
+    m_objects.emplace(' ', "EMPTY_FIELD");
+    m_objects.emplace('@', "GHOST");
+    m_objects.emplace('G', "GUN");
+    m_objects.emplace('<', "PACMAN");
+    m_objects.emplace('#', "WALL");
 }
 
 
-bool CObjectsAppearance::change_appearance(const std::string & object, char new_value) {
+void CObjectsAppearance::change_appearance(const std::string & object, char new_value) {
     auto itr = m_appearances.find(object);
     if (itr == m_appearances.end()) {
-        return false;
+        throw invalid_argument("Object not found.");
+    }
+
+    // Here it has to be inside
+    m_objects.erase(itr->second);
+    if (m_objects.emplace(new_value, object).second == false) {
+        throw invalid_argument("Two objects cannot have the same appearance.");
     }
 
     itr->second = new_value;
-
-    return true;
 }
 
 
@@ -38,6 +53,16 @@ char CObjectsAppearance::get_appearance(const std::string & object) const {
     auto itr = m_appearances.find(object);
     if (itr == m_appearances.end()) {
         throw invalid_argument("Objects appearance not found.");
+    }
+
+    return itr->second;
+}
+
+
+const std::string & CObjectsAppearance::get_object(const char appearance) const {
+    auto itr = m_objects.find(appearance);
+    if (itr == m_objects.end()) {
+        throw invalid_argument("Object not found.");
     }
 
     return itr->second;

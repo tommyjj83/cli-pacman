@@ -21,6 +21,6 @@ void CBullet::print(std::ostream & os, const CObjectsAppearance & appearance) co
 }
 
 
-void CBullet::set_attack_power(size_t new_power = 3) {
+void CBullet::set_attack_power(size_t new_power) {
     m_attack_power = new_power;
 }

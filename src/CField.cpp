@@ -5,6 +5,8 @@
 
 #include "CField.h"
 
+using namespace std;
+
 void CField::print(std::ostream & os, const CObjectsAppearance & appearance) const {
     if (auto locked = m_moving_object.lock()) {     // Moving object has the highest priority
         locked->print(os, appearance);
@@ -45,8 +47,8 @@ bool CField::is_occupied(bool dynamic) const {
 }
 
 
-void CField::add_dynamic_object(const CDynamicObject & object) {
-    m_moving_object = object.clone();
+void CField::add_dynamic_object(std::weak_ptr<CDynamicObject> object) {
+    m_moving_object = std::move(object);
 }
 
 
@@ -55,10 +57,20 @@ void CField::del_dynamic_object() {
 }
 
 
-CDynamicObject & CField::get_dynamic_object() {
+shared_ptr<CDynamicObject> CField::get_dynamic_object() {
     if (auto locked = m_moving_object.lock()) {
-        return *locked;
+        return locked;
     }
 
-    throw std::logic_error("No object on this field.");
+    return nullptr;
+}
+
+
+void CField::add_static_object(const CStaticObject & object) {
+    m_static_object = object.clone();
+}
+
+
+void CField::set_accessibility(bool accessible) {
+    m_is_accessible = accessible;
 }

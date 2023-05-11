@@ -13,6 +13,8 @@
  */
 class CPosition {
 public:
+    CPosition() = default;
+
     CPosition (size_t x, size_t y)
     :   m_x{x},
         m_y{y} {}

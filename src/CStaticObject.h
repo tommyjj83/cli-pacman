@@ -45,7 +45,7 @@ class CStaticObject {
     /**
      * Takes action, when a @character steps on field with this object
      * @param[out] character Dynamic object that stepped on this static object
-     * @returns Returns true if it was picked up, false otherwise
+     * @returns Returns true, if it was picked up, false otherwise
      */
     virtual bool pick(CDynamicObject & character) = 0;
 
@@ -56,7 +56,7 @@ class CStaticObject {
      */
     virtual bool use(CDynamicObject & character) = 0;
 
-  private:
+  protected:
     /** @var Time it has left until it will disappear from the map */
     size_t m_time_left;
     /** @var Where does it appear on the map. Stores its position */

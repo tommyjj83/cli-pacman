@@ -6,6 +6,7 @@
 #pragma once
 
 #include <map>
+#include <string>
 #include "CInterface.h"
 #include "CObjectsAppearance.h"
 
@@ -17,26 +18,88 @@ class CReadConfiguration {
     CReadConfiguration() = default;
 
     /**
-     * This method handles the configuration of the application, such as the commands or characters appearance.
-     * @param[in] interface CInterface object using which the method can interact with the user
-     * @param[in, out] appearance CObjectAppearance object, this method may change appearance of some objects
-     */
-    static void load_configuration(const CInterface & interface, CObjectsAppearance & appearance) const;
-
-
-    /**
      * This method handles reading a predefined map by user in map_config.txt
-     * @param[in] interface CInterface object using which the method can interact with the user
      * @param[in] appearance CAppearance object, using which the application will recognize objects
-     * @returns New map loaded from the file
+     * @throws std::logic_error if an error occurred
+     * @returns New game corresponding to the map provided
      */
-    [[nodiscard]] static CMap load_map(const CInterface & interface, const CObjectsAppearance & appearance) ;
-
+    [[nodiscard]] static CGame load_map(const CObjectsAppearance & appearance);
 
     /**
      * This method handles reading a predefined object appearance by user in appearance_config.txt
      * @param[in] interface CInterface object using which the method can interact with the user
      * @param[out] appearance CAppearance object, using which the application will recognize objects
      */
-     static void load_appearance(const CInterface & interface, CObjectsAppearance & appearance) const;
+     static void load_appearance(const CInterface & interface, CObjectsAppearance & appearance);
+
+  private:
+    /**
+     * This method trims initial and ending whitespaces
+     * @param[in, out] line Line to be trimmed, trimmed line is returned in this variable
+     */
+    static void trim_line(std::string & line);
+
+    /**
+     * This method reads the map (characters) from the infile. Does not check, if the map is valid. Returns without
+     *      initial and ending whitespaces
+     * @param[in] infile File with the map
+     * @throws std::logic_error if the file couldn't be read
+     * @returns Vector of lines, each representing one row.
+     */
+    [[nodiscard]] static std::vector<std::string> read_map_file(const std::string & infile) ;
+
+    /**
+     * Validates size of the map
+     * @param[in] map Vector of strings, each element representing one row of the map
+     * @throws std::logic_error if the size of the map is incorrect
+     */
+    static void validate_map_size(const std::vector<std::string> & map);
+
+    /**
+     * Validates, if the map is surrounded by walls.
+     * @param[in] wall Character representing the wall.
+     * @param[in] map Vector of strings, each representing one row of the map
+     * @returns Returns true, if the map is correctly surrounded, false otherwise
+     */
+    [[nodiscard]] static bool is_surrounded_by_walls(char wall, const std::vector<std::string> & map);
+
+    /**
+     * Method that creates a field according to the object, eg. creates field and possibly places an object on it.
+     *      All static objects are created with default time to live of 5
+     *      PacMan gets three lives at the beginning, every other object gets one
+     *      PacMan, ghost and bullet gets attack power 1, 2, 3 respectively
+     *      This method does NOT handle teleports.
+     * @param[in] object Object to be placed on a new field or field to be created
+     * @param[in] x x coordinate of the new field
+     * @param[in] y y coordinate of the new field
+     * @throws std::logic_error if the appearance of the object is unknown
+     * @returns Shared pointer to field constructed according to given parameters
+     */
+    [[nodiscard]] static std::shared_ptr<CField> create_field(const std::string & object, size_t x, size_t y);
+
+    /**
+     * This method handles teleports. It validates if there is correct number of them and inserts them into the map.
+     *      If there is more than two teleports, this method goes row by row and connects two closest ones every time
+     * @param[in] string_map Vector of strings, where each string represents one row of the map
+     * @param[out] map Map, into which the teleports will be inserted
+     * @param[in] teleport_appearance Appearance of teleport
+     * @returns Returns true, if even(correct) number of teleports was on a map, false otherwise
+     */
+    static bool handle_teleports (const std::vector<std::string> & string_map, CMap & map, char teleport_appearance);
+
+    /**
+     * Creates a game according to the map provided.
+     * @param[in] appearance CObjectsAppearance object representing objects appearances
+     * @param[in] map_rows Vector of strings, each representing one row in a map
+     * @throws std::logic_error if an error occurred
+     * @returns CGame object created according to the map and appearances provided
+     */
+    [[nodiscard]] static CGame create_game(const CObjectsAppearance & appearance, const std::vector<std::string> & map_rows) ;
+
+    /**
+     * Parses line consisting of new appearance of an object. Format: *object* '*appearance*'
+     * @param[in] line Line to be parsed
+     * @returns Pair, where the first element is the object, and second is its appearance
+     */
+    [[nodiscard]] static std::pair<std::string, char> parse_line(const std::string & line);
 };

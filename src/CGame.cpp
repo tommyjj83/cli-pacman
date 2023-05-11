@@ -7,6 +7,21 @@
 
 using namespace std;
 
+void CGame::set_map(const CMap & new_map) {
+    m_map = std::make_unique<CMap>(new_map);
+}
+
+
+const CMap & CGame::get_map() const {
+    return *m_map;
+}
+
+
+void CGame::add_moving_object(shared_ptr<CDynamicObject> object) {
+    m_moving_objects.emplace_back(object);
+}
+
+
 void CGame::update() {
     update_positions();
     pick_items();
@@ -38,16 +53,16 @@ void CGame::update_positions() {
     for (auto & character : m_moving_objects) {
         CPosition possible_position = character->get_next_position();
 
-        if (m_map.position_is_valid(possible_position)) {
+        if (m_map->position_is_valid(possible_position)) {
             // Here I know that the position is valid
-            if (m_map.get_field(possible_position).is_occupied(true)) {
-                collision(*character, m_map.get_field(possible_position).get_dynamic_object());
+            if (m_map->get_field(possible_position).is_occupied(true)) {
+                collision(*character, *m_map->get_field(possible_position).get_dynamic_object());
                 continue;
             }
 
-            m_map.get_field(character->get_position()).del_dynamic_object();
-            m_map.get_field(possible_position).add_dynamic_object(*character);
-            character->set_position(possible_position, m_map.get_field(possible_position));
+            m_map->get_field(character->get_position()).del_dynamic_object();
+            m_map->get_field(possible_position).add_dynamic_object(character);
+            character->set_position(possible_position, m_map->get_field(possible_position));
             continue;
         }
 

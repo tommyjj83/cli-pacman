@@ -27,6 +27,6 @@ void CGhost::hit_wall() {
 }
 
 
-void CGhost::set_attack_power(size_t new_power = 2) {
+void CGhost::set_attack_power(size_t new_power) {
     m_attack_power = new_power;
 }
