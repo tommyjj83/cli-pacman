@@ -5,7 +5,7 @@
 
 #include "CPacMan.h"
 
-CPosition CPacMan::get_next_position() {
+CPosition CPacMan::get_next_position(const CMap & map, const CPosition & pacman_position) {
     return m_position + m_direction;
 }
 

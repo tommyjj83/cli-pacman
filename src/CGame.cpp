@@ -51,7 +51,7 @@ void CGame::pick_items() {
 
 void CGame::update_positions() {
     for (auto & character : m_moving_objects) {
-        CPosition possible_position = character->get_next_position();
+        CPosition possible_position = character->get_next_position(<#initializer#>, <#initializer#>);
 
         if (m_map->position_is_valid(possible_position)) {
             // Here I know that the position is valid

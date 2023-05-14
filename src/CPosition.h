@@ -36,9 +36,31 @@ public:
     /**
      * Changes position according to the direction
      * @param[in] direction Direction in which is the object moving
-     * @return
+     * @returns This object
      */
-    CPosition operator+ (const EDirection & direction);
+    CPosition operator+= (const EDirection & direction);
+
+    /**
+     * Calculates position right next to the current one in the direction given
+     * @param[in] direction Direction in which is the object moving
+     * @returns New calculated position
+     */
+    CPosition operator+ (const EDirection & direction) const;
+
+    /**
+     * Determines, whether are two positions same
+     * @param[in] other The second position
+     * @returns True, if the position is the same, false otherwise
+     */
+    bool operator== (const CPosition & other) const;
+
+    /**
+     * Determines, which of two positions should be considered smaller
+     *      Comparison is handled as comparison of two integers, where @m_x has higher priority
+     * @param[in] other The second position to be compared
+     * @returns True, if this position is smalled, false otherwise
+     */
+    bool operator< (const CPosition & other) const;
 
     /**
      * Updates the position to a new one

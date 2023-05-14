@@ -8,7 +8,9 @@
 bool CBullet::pick_item() {}
 
 
-CPosition CBullet::get_next_position() {}
+CPosition CBullet::get_next_position(const CMap & map, const CPosition & pacman_position) {
+    return m_position + m_direction;
+}
 
 
 void CBullet::hit_wall() {

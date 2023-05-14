@@ -6,6 +6,8 @@
 #pragma once
 
 #include "CDynamicObject.h"
+#include "CMap.h"
+
 
 /**
  * Derived class of CStaticObject representing a bullet
@@ -21,7 +23,7 @@ class CBullet : public CDynamicObject {
         return std::make_shared<CBullet>(*this);
     }
 
-    CPosition get_next_position() override;
+    CPosition get_next_position(const CMap & map, const CPosition & pacman_position) override;
 
     bool pick_item() override;
 

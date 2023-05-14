@@ -11,6 +11,8 @@
 #include "EDirection.h"
 #include "CField.h"
 #include "CObjectsAppearance.h"
+#include "CMap.h"
+
 
 /**
  * Class representing dynamic object, that can appear on the map and is able to move
@@ -36,7 +38,7 @@ class CDynamicObject {
      * This method will determine next position of the object
      * @returns New position of an object
      */
-    virtual CPosition get_next_position() = 0;
+    virtual CPosition get_next_position(const CMap & map, const CPosition & pacman_position) = 0;
 
     /**
      * Subtracts one live

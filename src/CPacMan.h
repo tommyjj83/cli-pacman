@@ -8,6 +8,8 @@
 #include <map>
 #include "CDynamicObject.h"
 #include "CStaticObject.h"
+#include "CMap.h"
+
 
 /**
  * Derived of CDynamicObject, represents the main protagonist, PacMan
@@ -24,7 +26,7 @@ class CPacMan : public CDynamicObject {
 
     ~CPacMan() override = default;
 
-    CPosition get_next_position() override;
+    CPosition get_next_position(const CMap & map, const CPosition & pacman_position) override;
 
     void print(std::ostream & os, const CObjectsAppearance & appearance) const override;
 

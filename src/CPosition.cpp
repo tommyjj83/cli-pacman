@@ -5,21 +5,44 @@
 
 #include "CPosition.h"
 
-CPosition CPosition::operator+ (const EDirection & direction) {
+using namespace std;
+
+CPosition CPosition::operator+ (const EDirection & direction) const {
+    CPosition new_position = *this;
+
     switch (direction) {
         case EDirection::NONE:
-            return *this;
+            break;
         case EDirection::UP:
-            m_x -= 1;
-            return *this;
+            new_position.m_x -= 1;
+            break;
         case EDirection::RIGHT:
-            m_y += 1;
-            return *this;
+            new_position.m_y += 1;
+            break;
         case EDirection::DOWN:
-            m_x += 1;
-            return *this;
+            new_position.m_x += 1;
+            break;
         case EDirection::LEFT:
-            m_y -= 1;
-            return *this;
+            new_position.m_y -= 1;
+            break;
     }
+
+    return new_position;
+}
+
+
+CPosition CPosition::operator+= (const EDirection & direction) {
+    *this = *this + direction;
+
+    return *this;
+}
+
+
+bool CPosition::operator==(const CPosition & other) const {
+    return m_x == other.m_x && m_y == other.m_y;
+}
+
+
+bool CPosition::operator<(const CPosition & other) const {
+    return tie(m_x, m_y) < tie(other.m_x, other.m_y);
 }
