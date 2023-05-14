@@ -38,11 +38,16 @@ CPosition CPosition::operator+= (const EDirection & direction) {
 }
 
 
-bool CPosition::operator==(const CPosition & other) const {
+bool CPosition::operator== (const CPosition & other) const {
     return m_x == other.m_x && m_y == other.m_y;
 }
 
 
-bool CPosition::operator<(const CPosition & other) const {
+bool CPosition::operator!= (const CPosition & other) const {
+    return !(*this == other);
+}
+
+
+bool CPosition::operator< (const CPosition & other) const {
     return tie(m_x, m_y) < tie(other.m_x, other.m_y);
 }

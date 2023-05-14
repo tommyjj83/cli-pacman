@@ -69,11 +69,13 @@ class CDynamicObject {
     virtual void hit_wall() = 0;
 
     /**
-     * Sets new position of the object
+     * Sets new position of the object. This method can be called without @new_field but be cautious, since this will
+     *      change just the position, but the pointer to the field itself will not be changed. This might lead to
+     *      undefined behaviour
      * @param[in] new_position New position of the object
      * @param[in] new_field Field, on which the object should be located from now
      */
-    void set_position(const CPosition & new_position, std::weak_ptr<CField> new_field);
+    void set_position(const CPosition & new_position, std::weak_ptr<CField> new_field = std::weak_ptr<CField>());
 
     /**
      * Position getter

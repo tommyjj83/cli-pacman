@@ -9,11 +9,13 @@ void CCherry::print(std::ostream & os, const CObjectsAppearance & appearance) {
     os << appearance.get_appearance("CHERRY");
 }
 
-bool CCherry::use(CDynamicObject & character) {
+
+bool CCherry::pick(CDynamicObject & character, bool can_pick_items) {
+    if (can_pick_items) {
+        character.add_live();
+
+        return true;
+    }
+
     return false;
 }
-
-bool CCherry::pick(CDynamicObject & character) {
-    return false;
-}
-

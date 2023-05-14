@@ -64,11 +64,12 @@ class CField {
     [[nodiscard]] bool is_accessible() const;
 
     /**
-     * Handles action, when a item is picked up by a moving object
-     * @param[in, out] character Dynamic object that is picking the item up
+     * Handles action, when a item is picked up by a moving object. Only object on this field can pick up an item on
+     *      this field. After successful pick up, the object will be deleted
+     * @param[in] can_pick_items Flag, if the object can pick up items
      * @return True, if picking was successful, false otherwise
      */
-    bool pick_item(CDynamicObject & character);
+    bool pick_item(bool can_pick_items);
 
     /**
      * Determines, whether the field is occupied by dynamic, or static object

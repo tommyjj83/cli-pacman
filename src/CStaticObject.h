@@ -45,16 +45,10 @@ class CStaticObject {
     /**
      * Takes action, when a @character steps on field with this object
      * @param[out] character Dynamic object that stepped on this static object
+     * @param[in] can_pick_items Indicator, if given object can actually pick up item
      * @returns Returns true, if it was picked up, false otherwise
      */
-    virtual bool pick(CDynamicObject & character) = 0;
-
-    /**
-     * Handles situation, when this object should be used
-     * @param[out] character Character on which this object should be applied
-     * @returns Returns true, if it was applied successfully, false otherwise
-     */
-    virtual bool use(CDynamicObject & character) = 0;
+    virtual bool pick(CDynamicObject & character, bool can_pick_items) = 0;
 
   protected:
     /** @var Time it has left until it will disappear from the map */

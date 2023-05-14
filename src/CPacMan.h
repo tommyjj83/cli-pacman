@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <map>
+#include <set>
 #include "CDynamicObject.h"
 #include "CStaticObject.h"
 #include "CMap.h"
@@ -52,7 +52,28 @@ class CPacMan : public CDynamicObject {
      */
     bool shoot();
 
+    /**
+     * Adds usable item to inventory
+     * @param[in] name Name of the usable item
+     * @returns This object
+     */
+    CPacMan & add_usable_item(const std::string & name);
+
+    /**
+     * m_score setter
+     * @param[in] new_score New score to be set
+     */
+    void set_score(size_t new_score);
+
+    /**
+     * m_score getter
+     * @returns m_score
+     */
+    [[nodiscard]] size_t get_score() const;
+
   private:
     /** @var CStatic items that are held by PacMan and can be used later */
-    std::multimap<std::string, std::unique_ptr<CStaticObject>> m_items;
+    std::multiset<std::string> m_items;
+    /** @var Score of Pacman */
+    size_t m_score = 0;
 };

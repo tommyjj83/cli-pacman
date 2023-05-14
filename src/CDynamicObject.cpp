@@ -5,6 +5,8 @@
 
 #include "CDynamicObject.h"
 
+using namespace std;
+
 void CDynamicObject::add_live() {
     m_lives++;
 }
@@ -21,8 +23,13 @@ bool CDynamicObject::is_alive() const {
 }
 
 
-void CDynamicObject::set_position(const CPosition & new_position, std::weak_ptr<CField> new_field) {
+void CDynamicObject::set_position(const CPosition & new_position, weak_ptr<CField> new_field) {
     m_position = new_position;
+
+    if (new_field.expired()) {
+        return;
+    }
+
     m_field = std::move(new_field);
 }
 

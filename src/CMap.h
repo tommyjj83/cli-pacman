@@ -48,9 +48,10 @@ class CMap {
     /**
      * Checks if given position is accessible (is on the map and field on the given position is not a wall)
      * @param[in] position Position to be checked
-     * @returns Returns true, if position is valid, false otherwise
+     * @returns Returns true, if position is valid (is on the map and field on the given position is not a wall),
+     *      false otherwise
      */
-    bool position_is_valid(const CPosition & position) const;
+    [[nodiscard]] bool position_is_valid(const CPosition & position) const;
 
     /**
      * This method returns field on given coordinates

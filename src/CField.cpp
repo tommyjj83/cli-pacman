@@ -20,16 +20,26 @@ void CField::print(std::ostream & os, const CObjectsAppearance & appearance) con
 }
 
 
-bool CField::pick_item(CDynamicObject & character) {
+bool CField::pick_item(bool can_pick_items) {
     if (!m_static_object) {
         return false;
     }
 
-    if (m_static_object->pick(character) == false) {
+    if (auto object = m_moving_object.lock()) {
+        CPosition old_position = object->get_position();
+        if (m_static_object->pick(*object, can_pick_items) == false) {
+            return false;
+        }
+
+        // If it's not a teleport, the item should be deleted after pickup
+        if (old_position == object->get_position()) {
+            m_static_object.reset();
+        }
+
+        return true;
+    } else {    // No moving object on the field
         return false;
     }
-
-    return true;
 }
 
 

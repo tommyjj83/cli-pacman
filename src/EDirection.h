@@ -12,5 +12,3 @@ enum class EDirection {
     DOWN = 2,
     LEFT = 3,
 };
-
-constexpr const int DIRECTIONS = 4;

@@ -7,6 +7,8 @@
 
 CPosition CGhost::get_next_position(const CMap & map, const CPosition & pacman_position) {
     CPosition new_position = m_moving_mode->move(m_position, m_direction, pacman_position, map);
+
+    // This just changes position according to new position
     if (new_position == m_position) {
         m_direction = EDirection::NONE;
     } else if (new_position == m_position + EDirection::LEFT) {
@@ -24,7 +26,11 @@ CPosition CGhost::get_next_position(const CMap & map, const CPosition & pacman_p
 
 
 bool CGhost::pick_item() {
-    return false; // Ghost does not pick up items
+    if (auto field = m_field.lock()) {
+        return field->pick_item(false);
+    } else {
+        return false;
+    }
 }
 
 

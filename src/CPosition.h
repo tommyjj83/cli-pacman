@@ -48,11 +48,18 @@ public:
     CPosition operator+ (const EDirection & direction) const;
 
     /**
-     * Determines, whether are two positions same
+     * Determines, whether two positions are the same positions
      * @param[in] other The second position
      * @returns True, if the position is the same, false otherwise
      */
     bool operator== (const CPosition & other) const;
+
+    /**
+     * Determines, whether two positions are not the same positions
+     * @param[in] other The second position
+     * @returns True, if the position is NOT the same, false otherwise
+     */
+    bool operator!= (const CPosition & other) const;
 
     /**
      * Determines, which of two positions should be considered smaller
@@ -61,13 +68,6 @@ public:
      * @returns True, if this position is smalled, false otherwise
      */
     bool operator< (const CPosition & other) const;
-
-    /**
-     * Updates the position to a new one
-     * @param[in] new_x New x coordinate
-     * @param[in] new_y New y coordinate
-     */
-    void update(std::size_t new_x, std::size_t new_y);
 
     /** @var vertical coordinate */
     std::size_t m_x;

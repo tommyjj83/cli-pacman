@@ -47,6 +47,7 @@ class CGame {
 
     /**
      * Function handles updates after every round
+     * @throws std::logic_error if field was not found on the map in CGame::swap_positions().
      */
     void update();
 
@@ -66,6 +67,7 @@ class CGame {
 
     /**
      * Function that handles picking up items
+     * @throws std::logic_error if field was not found on the map in CGame::swap_positions().
      */
     void pick_items();
 
@@ -76,13 +78,16 @@ class CGame {
 
     /**
      * Function that handles collision of two objects
+     * @throws std::logic_error if field was not found on the map in CGame::swap_positions().
+     * This error should not occur
      */
-    static void collision(CDynamicObject & first, CDynamicObject & second) ;
+    void collision(CDynamicObject & first, CDynamicObject & second) const;
 
     /**
      * Swaps positions of two objects, not changing anything else
      * @param[in, out] first First object
      * @param[in, out] second Second object
+     * @throws std::logic_error if field was not found on the map. This error should not occur
      */
-    static void swap_positions(CDynamicObject & first, CDynamicObject & second) ;
+    void swap_positions(CDynamicObject & first, CDynamicObject & second) const;
 };

@@ -5,7 +5,13 @@
 
 #include "CBullet.h"
 
-bool CBullet::pick_item() {}
+bool CBullet::pick_item() {
+    if (auto field = m_field.lock()) {
+        return field->pick_item(false);
+    } else {
+        return false;
+    }
+}
 
 
 CPosition CBullet::get_next_position(const CMap & map, const CPosition & pacman_position) {

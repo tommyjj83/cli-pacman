@@ -39,3 +39,17 @@ bool CMap::set_field(const CPosition & position, shared_ptr<CField> field_to_add
 
     return true;
 }
+
+
+bool CMap::position_is_valid(const CPosition & position) const {
+    // If it's not out of the map
+    if (position.m_x >= m_fields.size() || position.m_y >= m_fields[0].size()) {
+        return false;
+    }
+
+    if (!m_fields[position.m_x][position.m_y]->is_accessible()) {
+        return false;
+    }
+
+    return true;
+}

@@ -21,7 +21,7 @@ class CFunctionsDump {
      * @param[in] application Application, in which the PacMan is running
      * @returns Executable command with this functionality
      */
-    CCommand print_help(const CApplication & application) const;
+    [[nodiscard]] CCommand print_help(const CApplication & application) const;
 
     /**
      * PacMan changes direction to left
