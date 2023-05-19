@@ -11,24 +11,22 @@ using namespace std;
 void CObjectsAppearance::initialize_default() {
     m_appearances.clear();
 
-    m_appearances.emplace("BULLET", '-');
     m_appearances.emplace("CHERRY", '9');
     m_appearances.emplace("COIN", '.');
     m_appearances.emplace("EMPTY_FIELD", ' ');
     m_appearances.emplace("GHOST", '@');
-    m_appearances.emplace("GUN", 'G');
     m_appearances.emplace("PACMAN", '<');
+    m_appearances.emplace("VULNERABLE_GHOST", '&');
     m_appearances.emplace("WALL", '#');
 
     m_objects.clear();
 
-    m_objects.emplace('-', "BULLET");
     m_objects.emplace('9', "CHERRY");
     m_objects.emplace('.', "COIN");
     m_objects.emplace(' ', "EMPTY_FIELD");
     m_objects.emplace('@', "GHOST");
-    m_objects.emplace('G', "GUN");
     m_objects.emplace('<', "PACMAN");
+    m_objects.emplace('&', "VULNERABLE_GHOST");
     m_objects.emplace('#', "WALL");
 }
 

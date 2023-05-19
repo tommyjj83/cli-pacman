@@ -16,9 +16,8 @@
  */
 class CPacMan : public CDynamicObject {
   public:
-    CPacMan(size_t lives, size_t attack_power)
-    :   CDynamicObject(lives, attack_power),
-        m_items{} {};
+    CPacMan(size_t lives, size_t attack_power, double speed)
+    :   CDynamicObject(lives, attack_power, speed) {};
 
     CPacMan(const CPacMan & other) = default;
 
@@ -47,19 +46,6 @@ class CPacMan : public CDynamicObject {
     void change_direction(const EDirection & new_direction);
 
     /**
-     * Checks if PacMan has a gun, and if so deletes it from items and uses it
-     * @returns True, if there was a gun, false otherwise
-     */
-    bool shoot();
-
-    /**
-     * Adds usable item to inventory
-     * @param[in] name Name of the usable item
-     * @returns This object
-     */
-    CPacMan & add_usable_item(const std::string & name);
-
-    /**
      * m_score setter
      * @param[in] new_score New score to be set
      */
@@ -71,9 +57,10 @@ class CPacMan : public CDynamicObject {
      */
     [[nodiscard]] size_t get_score() const;
 
+    /** @var Flag indicating whether the pacman is hunting */
+    bool is_hunting;
+
   private:
-    /** @var CStatic items that are held by PacMan and can be used later */
-    std::multiset<std::string> m_items;
     /** @var Score of Pacman */
     size_t m_score = 0;
 };

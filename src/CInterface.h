@@ -70,6 +70,12 @@ class CInterface {
      */
     void print_appearances() const;
 
+    /**
+     * m_appearance getter
+     * @returns m_appearance
+     */
+    CObjectsAppearance get_appearance();
+
   private:
     /** @var Input stream */
     std::istream & m_is;

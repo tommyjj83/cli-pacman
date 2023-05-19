@@ -25,7 +25,7 @@ class CTeleport : public CStaticObject {
         return std::make_unique<CTeleport>(*this);
     }
 
-    bool pick(CDynamicObject & character, bool can_pick_items) override;
+    bool pick(CPacMan & pacman) override;
 
   private:
     /** @var Stores the second end of this teleport. */

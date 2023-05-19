@@ -10,3 +10,8 @@ using namespace std;
 void CInterface::print_map(const CMap & map) const {
     map.print(m_os, m_appearance);
 }
+
+
+CObjectsAppearance CInterface::get_appearance() {
+    return m_appearance;
+}

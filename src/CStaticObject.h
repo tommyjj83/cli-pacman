@@ -8,7 +8,7 @@
 #include <memory>
 #include "CPosition.h"
 #include "CObjectsAppearance.h"
-#include "CDynamicObject.h"
+#include "CPacMan.h"
 
 /**
  * This class represents object, that can appear on the map of the game and has no movement.
@@ -32,6 +32,12 @@ class CStaticObject {
     bool operator-- ();
 
     /**
+     * Determines, whether is this static object still active
+     * @returns True, if there is at least one live remaining, false otherwise
+     */
+    explicit operator bool() const;
+
+    /**
      * This method will print out this object on a map.
      */
     virtual void print(std::ostream & os, const CObjectsAppearance & appearance) = 0;
@@ -43,12 +49,11 @@ class CStaticObject {
     [[nodiscard]] virtual std::unique_ptr<CStaticObject> clone() const = 0;
 
     /**
-     * Takes action, when a @character steps on field with this object
-     * @param[out] character Dynamic object that stepped on this static object
-     * @param[in] can_pick_items Indicator, if given object can actually pick up item
+     * Takes action, when a pacman steps on field with this object
+     * @param[out] pacman Pacman, who picked up the item
      * @returns Returns true, if it was picked up, false otherwise
      */
-    virtual bool pick(CDynamicObject & character, bool can_pick_items) = 0;
+    virtual bool pick(CPacMan & pacman) = 0;
 
   protected:
     /** @var Time it has left until it will disappear from the map */

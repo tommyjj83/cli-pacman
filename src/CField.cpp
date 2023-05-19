@@ -20,26 +20,22 @@ void CField::print(std::ostream & os, const CObjectsAppearance & appearance) con
 }
 
 
-bool CField::pick_item(bool can_pick_items) {
+bool CField::pick_item(CPacMan & pacman) {
     if (!m_static_object) {
         return false;
     }
 
-    if (auto object = m_moving_object.lock()) {
-        CPosition old_position = object->get_position();
-        if (m_static_object->pick(*object, can_pick_items) == false) {
-            return false;
-        }
-
-        // If it's not a teleport, the item should be deleted after pickup
-        if (old_position == object->get_position()) {
-            m_static_object.reset();
-        }
-
-        return true;
-    } else {    // No moving object on the field
+    CPosition old_position = pacman.get_position();
+    if (m_static_object->pick(pacman) == false) {
         return false;
     }
+
+    // If it's not a teleport, the item should be deleted after pickup
+    if (old_position == object->get_position()) {
+        m_static_object.reset();
+    }
+
+    return true;
 }
 
 
@@ -78,6 +74,18 @@ shared_ptr<CDynamicObject> CField::get_dynamic_object() {
 
 void CField::add_static_object(const CStaticObject & object) {
     m_static_object = object.clone();
+}
+
+
+void CField::update_static_object() {
+    if (m_static_object == nullptr) {
+        return;
+    }
+
+    --(*m_static_object);
+    if (!(*m_static_object)) {  // Uses bool operator of CStaticObject class
+        m_static_object.reset();
+    }
 }
 
 

@@ -15,7 +15,7 @@ CPosition CPacMan::get_next_position(const CMap & map, const CPosition & pacman_
 
 bool CPacMan::pick_item() {
     if (auto field = m_field.lock()) {
-        return field->pick_item(true);
+        return field->pick_item();
     }
 
     return false;
@@ -39,16 +39,6 @@ void CPacMan::set_attack_power(size_t new_power) {
 
 void CPacMan::change_direction(const EDirection & new_direction) {
     m_direction = new_direction;
-}
-
-
-CPacMan & CPacMan::add_usable_item(const std::string & name) {
-    m_items.emplace(name);
-}
-
-
-bool CPacMan::shoot() {
-    // TODO shooting
 }
 
 

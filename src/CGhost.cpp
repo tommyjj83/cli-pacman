@@ -26,16 +26,16 @@ CPosition CGhost::get_next_position(const CMap & map, const CPosition & pacman_p
 
 
 bool CGhost::pick_item() {
-    if (auto field = m_field.lock()) {
-        return field->pick_item(false);
-    } else {
-        return false;
-    }
+    return false;   // Ghost does not pick items
 }
 
 
 void CGhost::print(std::ostream & os, const CObjectsAppearance & appearance) const {
-    os << appearance.get_appearance("GHOST");
+    if (m_is_vulnerable) {
+        os << appearance.get_appearance("VULNERABLE_GHOST");
+    } else {
+        os << appearance.get_appearance("GHOST");
+    }
 }
 
 
@@ -48,6 +48,22 @@ void CGhost::set_attack_power(size_t new_power) {
     m_attack_power = new_power;
 }
 
-void CGhost::set_moving_mode(const CMove & moving_mode) {
-    m_moving_mode = moving_mode.clone();
+
+void CGhost::activate_moving_mode(const EMovingMode & moving_mode, double speed) {
+    m_moving_mode = m_moving_modes.find(moving_mode)->second->clone();
+    m_speed = speed;
+
+    switch (moving_mode) {
+        case EMovingMode::NORMAL:
+            m_attack_power = 2;     // Normally
+            break;
+
+        case EMovingMode::NONE:     // Should not happen
+            break;
+
+        case EMovingMode::RUN_AWAY:
+            m_attack_power = 1;     // Most vulnerable
+            m_is_vulnerable = true;
+            break;
+    }
 }

@@ -10,3 +10,7 @@ bool CStaticObject::operator--() {
 
     return m_time_left != 0;
 }
+
+CStaticObject::operator bool() const {
+    return m_time_left > 0;
+}

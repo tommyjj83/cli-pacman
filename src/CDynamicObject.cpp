@@ -42,3 +42,11 @@ const CPosition & CDynamicObject::get_position() const {
 size_t CDynamicObject::get_attack_power() const {
     return m_attack_power;
 }
+
+void CDynamicObject::set_speed(double new_speed) {
+    m_speed = new_speed;
+}
+
+double CDynamicObject::get_speed() const {
+    return m_speed;
+}

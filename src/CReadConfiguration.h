@@ -19,11 +19,14 @@ class CReadConfiguration {
 
     /**
      * This method handles reading a predefined map by user in map_config.txt
+     * @param[in] interface CInterface object using which the method can interact with the user
      * @param[in] appearance CAppearance object, using which the application will recognize objects
+     * @param[in] settings CGameSettings object representing game settings
      * @throws std::logic_error if an error occurred
      * @returns New game corresponding to the map provided
      */
-    [[nodiscard]] static CGame load_map(const CObjectsAppearance & appearance);
+    [[nodiscard]] static CGame load_map(const CInterface & interface, const CObjectsAppearance & appearance,
+                                        const CGameSettings & settings);
 
     /**
      * This method handles reading a predefined object appearance by user in appearance_config.txt
@@ -31,6 +34,13 @@ class CReadConfiguration {
      * @param[out] appearance CAppearance object, using which the application will recognize objects
      */
      static void load_appearance(const CInterface & interface, CObjectsAppearance & appearance);
+
+     /**
+      * This method handles reading a settings of a game from game_settings_config.txt
+      * @throws std::logic_error if an error occurred
+      * @returns CGameSettings object storing the settings set by a user
+      */
+     static CGameSettings load_settings(const CInterface & interface);
 
   private:
     /**
@@ -72,10 +82,12 @@ class CReadConfiguration {
      * @param[in] object Object to be placed on a new field or field to be created
      * @param[in] x x coordinate of the new field
      * @param[in] y y coordinate of the new field
+     * @param[in] static_object_ttl Time to live of a static object
      * @throws std::logic_error if the appearance of the object is unknown
      * @returns Shared pointer to field constructed according to given parameters
      */
-    [[nodiscard]] static std::shared_ptr<CField> create_field(const std::string & object, size_t x, size_t y);
+    [[nodiscard]] static std::shared_ptr<CField> create_field(const std::string & object, size_t x, size_t y,
+                                                              const CGameSettings & settings);
 
     /**
      * This method handles teleports. It validates if there is correct number of them and inserts them into the map.
@@ -91,10 +103,12 @@ class CReadConfiguration {
      * Creates a game according to the map provided.
      * @param[in] appearance CObjectsAppearance object representing objects appearances
      * @param[in] map_rows Vector of strings, each representing one row in a map
+     * @param[in] static_object_ttl Time to live of a static object
      * @throws std::logic_error if an error occurred
      * @returns CGame object created according to the map and appearances provided
      */
-    [[nodiscard]] static CGame create_game(const CObjectsAppearance & appearance, const std::vector<std::string> & map_rows) ;
+    [[nodiscard]] static CGame create_game(const CObjectsAppearance & appearance,
+                                           const std::vector<std::string> & map_rows, const CGameSettings & settings);
 
     /**
      * Parses line consisting of new appearance of an object. Format: *object* '*appearance*'

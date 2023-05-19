@@ -19,10 +19,11 @@
  */
 class CDynamicObject {
   public:
-    CDynamicObject(size_t lives, size_t attack_power)
+    CDynamicObject(size_t lives, size_t attack_power, double speed)
     :   m_lives{lives},
         m_position{},
-        m_attack_power{attack_power} {};
+        m_attack_power{attack_power},
+        m_speed{speed} {};
 
     CDynamicObject(const CDynamicObject & other) = default;
 
@@ -95,6 +96,18 @@ class CDynamicObject {
      */
     [[nodiscard]] size_t get_attack_power() const;
 
+    /**
+     * Speed setter
+     * @param[in] new_speed New speed to be set
+     */
+    void set_speed(double new_speed);
+
+    /**
+     * Speed getter
+     * @returns Speed of the object
+     */
+    [[nodiscard]] double get_speed() const;
+
   protected:
     /** @var Number of lives of this object */
     size_t m_lives = 0;
@@ -104,6 +117,9 @@ class CDynamicObject {
     std::weak_ptr<CField> m_field;
     /** @var Direction of this object */
     EDirection m_direction = EDirection::NONE;
-    /** @var Describes how powerful attack does the object have. Object with higher power deals damage */
+    /** @var Describes how powerful attack does the object have. Object with higher power deals damage
+     * Default is Pacman 1, ghosts 2*/
     size_t m_attack_power;
+    /** @var Stores the speed of an object, number can be minimum of 1 */
+    double m_speed = 1;
 };

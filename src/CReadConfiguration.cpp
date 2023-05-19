@@ -5,16 +5,147 @@
 
 #include <fstream>
 #include <sstream>
-#include "CBullet.h"
 #include "CCherry.h"
 #include "CCoin.h"
 #include "CGhost.h"
-#include "CGun.h"
 #include "CPacMan.h"
 #include "CTeleport.h"
 #include "CReadConfiguration.h"
 
 using namespace std;
+
+void CReadConfiguration::load_appearance(const CInterface & interface, CObjectsAppearance & appearance) {
+    ifstream input_file("appearance_config.txt", ios::in);
+
+    if (!input_file) {
+        interface.print_message("No file \'appearance_config.txt\' found.");
+        return;
+    }
+
+    string line;
+    while (!input_file.eof()) {
+        getline(input_file, line);
+        trim_line(line);
+        if (line.empty()) {
+            continue;
+        }
+
+        pair<string, char> new_appearance;
+        // If parsing fails, continue reading.
+        try {
+            new_appearance = parse_line(line);
+        } catch (const exception & e) {
+            interface.print_message(e.what());
+            continue;
+        }
+
+        // See CObjectsAppearance.change_appearance
+        try {
+            appearance.change_appearance(new_appearance.first, new_appearance.second);
+        } catch (const exception & e) {
+            interface.print_message(e.what());
+            continue;
+        }
+
+        interface.print_message("OK: " + new_appearance.first + '\'' + new_appearance.second + '\'');
+    }
+
+    interface.print_message("Read successful. New appearance:\n");
+    interface.print_appearances();
+}
+
+
+CGame CReadConfiguration::load_map(const CInterface & interface, const CObjectsAppearance & appearance,
+                                   const CGameSettings & settings) {
+    vector<string> lines;
+
+    try {
+        lines = read_map_file("map_config.txt");
+    } catch (const exception & e) {
+        interface.print_message("No file \'map_config.txt\' found.");
+        throw logic_error("Error while opening the file");
+    }
+
+    return create_game(appearance, lines, settings);
+}
+
+
+CGameSettings CReadConfiguration::load_settings(const CInterface & interface) {
+    ifstream input_file("game_settings_config.txt", ios::in);
+
+    if (!input_file) {
+        interface.print_message("No file \'game_settings_config.txt\' found.");
+        throw logic_error("Error while opening the file");
+    }
+
+    string line, to_set, left_over;
+    double value;
+    CGameSettings new_settings{};   // Default initialized
+
+    while (!input_file.eof()) {
+        getline(input_file, line);
+        trim_line(line);
+        if (line.empty()) {
+            continue;
+        }
+
+        istringstream iss{line};
+
+        iss >> to_set >> value >> left_over;
+
+        if (left_over.empty()) {
+            left_over.clear();
+            interface.print_message("Invalid character at the end of the line. Format: TO_SET VALUE");
+            continue;
+        }
+
+        if (to_set == "GHOST_SPEED") {
+            if (value > 5 || value < 1) {
+                interface.print_message("Speed values has to be between 1 and 5");
+                continue;
+            }
+            new_settings.ghost_speed = value;
+        } else if (to_set == "VULNERABLE_GHOST_SPEED") {
+            if (value > 5 || value < 1) {
+                interface.print_message("Speed values has to be between 1 and 5");
+                continue;
+            }
+            new_settings.vulnerable_ghost_speed = value;
+        } else if (to_set == "PACMAN_SPEED") {
+            if (value > 5 || value < 1) {
+                interface.print_message("Speed values has to be between 1 and 5");
+                continue;
+            }
+            new_settings.pacman_speed = value;
+        } else if (to_set == "HUNTING_PACMAN_SPEED") {
+            if (value > 5 || value < 1) {
+                interface.print_message("Speed values has to be between 1 and 5");
+                continue;
+            }
+            new_settings.hunting_pacman_speed = value;
+        } else if (to_set == "HUNTING_TIME") {
+            if (value < 1) {
+                interface.print_message("Hunting time has to be at least 1");
+                continue;
+            }
+            new_settings.hunting_time = value;
+        } else if (to_set == "OBJECTS_TTL") {
+            if (value < 1) {
+                interface.print_message("Objects time to live has to be at least 1");
+                continue;
+            }
+            new_settings.objects_ttl = value;
+        } else {
+            interface.print_message("Settings not found");
+        }
+    }
+
+    interface.print_message("Read successful. New settings:\n");
+    interface.print_settings(new_settings);
+
+    return new_settings;
+}
+
 
 void CReadConfiguration::trim_line(std::string & line) {
     size_t first_letter = line.find_first_not_of(" \t\n");
@@ -65,47 +196,6 @@ pair<string, char> CReadConfiguration::parse_line(const string & line) {
     }
 
     return make_pair(object, object_appearance);
-}
-
-
-void CReadConfiguration::load_appearance(const CInterface & interface, CObjectsAppearance & appearance) {
-    ifstream input_file("appearance_config.txt", ios::in);
-
-    if (!input_file) {
-        interface.print_message("No file \'appearance_config.txt\' found.");
-        return;
-    }
-
-    string line;
-    while (!input_file.eof()) {
-        getline(input_file, line);
-        trim_line(line);
-        if (line.empty()) {
-            continue;
-        }
-
-        pair<string, char> new_appearance;
-        // If parsing fails, continue reading.
-        try {
-            new_appearance = parse_line(line);
-        } catch (const exception & e) {
-            interface.print_message(e.what());
-            continue;
-        }
-
-        // See CObjectsAppearance.change_appearance
-        try {
-            appearance.change_appearance(new_appearance.first, new_appearance.second);
-        } catch (const exception & e) {
-            interface.print_message(e.what());
-            continue;
-        }
-
-        interface.print_message("OK: " + new_appearance.first + '\'' + new_appearance.second + '\'');
-    }
-
-    interface.print_message("Read successful. New appearance:\n");
-    interface.print_appearances();
 }
 
 
@@ -173,28 +263,24 @@ bool CReadConfiguration::is_surrounded_by_walls(char wall, const vector<string> 
 }
 
 
-shared_ptr<CField> CReadConfiguration::create_field(const string & object, size_t x, size_t y) {
+shared_ptr<CField> CReadConfiguration::create_field(const string & object, size_t x, size_t y,
+                                                    const CGameSettings & settings) {
     shared_ptr<CField> new_field = make_shared<CField>(CField{});
     new_field->set_accessibility(true);  // All fields, except the wall, are accessible
 
-    if (object == "BULLET") {
-        CBullet new_object{1, 3};
-        new_object.set_position(CPosition{x, y}, new_field);
-        new_field->add_dynamic_object(new_object.clone());
-    } else if (object == "CHERRY") {
-        new_field->add_static_object(CCherry{CPosition{x, y}, 5});
+
+    if (object == "CHERRY") {
+        new_field->add_static_object(CCherry{CPosition{x, y}, settings.objects_ttl});
     } else if (object == "COIN") {
-        new_field->add_static_object(CCoin{CPosition{x, y}, 5});
+        new_field->add_static_object(CCoin{CPosition{x, y}, settings.objects_ttl});
     } else if (object == "EMPTY_FIELD") {
         // Do nothing
-    } else if (object == "GHOST") {
-        CGhost new_object{1, 2};
+    } else if (object == "GHOST" || object == "VULNERABLE_GHOST") {
+        CGhost new_object{1, 2, , settings.ghost_speed};    // TODO loading moving mode
         new_object.set_position(CPosition{x, y}, new_field);
         new_field->add_dynamic_object(new_object.clone());
-    } else if (object == "GUN") {
-        new_field->add_static_object(CGun{CPosition{x, y}, 5});
     } else if (object == "PACMAN") {
-        new_field->add_dynamic_object(CPacMan{3, 1});
+        new_field->add_dynamic_object(CPacMan{3, 1, settings.pacman_speed});
     } else if (object == "WALL") {
         new_field->set_accessibility(false);
     }
@@ -217,7 +303,7 @@ bool CReadConfiguration::handle_teleports(const std::vector<std::string> & strin
             }
 
             // I have a teleport
-            if (was_first == false) {
+            if (!was_first) {
                 position_of_first.m_x = x;
                 position_of_first.m_y = y;
                 was_first = true;
@@ -226,9 +312,10 @@ bool CReadConfiguration::handle_teleports(const std::vector<std::string> & strin
 
             // I have two teleports to join, so new fields are created
             new_field.add_static_object(CTeleport{position_of_first, CPosition{x, y}, 5});
-            map.set_field(position_of_first, new_field);
+            map.set_field(position_of_first, make_shared<CField>(new_field));
+            // This basically changes the static object to a new one (other side of the teleport
             new_field.add_static_object(CTeleport{CPosition{x, y}, position_of_first, 5});
-            map.set_field(CPosition{x, y}, new_field);
+            map.set_field(CPosition{x, y}, make_shared<CField>(new_field));
 
             was_first = false;
         }
@@ -240,7 +327,7 @@ bool CReadConfiguration::handle_teleports(const std::vector<std::string> & strin
 
 
 CGame CReadConfiguration::create_game(const CObjectsAppearance & appearance,
-                                    const std::vector<std::string> & map) {
+                                      const std::vector<std::string> & map, const CGameSettings & settings) {
     validate_map_size(map);
 
     char wall_character = appearance.get_appearance("WALL");
@@ -276,20 +363,14 @@ CGame CReadConfiguration::create_game(const CObjectsAppearance & appearance,
             }
 
             // Creates new field and adds it to the map
-            shared_ptr<CField> new_field = create_field(object, x, y);
+            shared_ptr<CField> new_field = create_field(object, x, y, settings);
             new_map.set_field(CPosition{x, y}, new_field);
 
             // If I added moving object, the game needs to know that
             if (new_field->is_occupied(true)) {
-                new_game.add_moving_object(new_field->get_dynamic_object())
+                new_game.add_ghost(new_field->get_dynamic_object());
             }
         }
     }
 }
 
-
-CGame CReadConfiguration::load_map(const CObjectsAppearance & appearance) {
-    vector<string> lines = read_map_file("map_config.txt");
-
-    return create_game(appearance, lines);
-}

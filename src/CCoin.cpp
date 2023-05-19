@@ -11,15 +11,8 @@ void CCoin::print(std::ostream & os, const CObjectsAppearance & appearance) {
 }
 
 
-bool CCoin::pick(CDynamicObject & character, bool can_pick_items) {
-    // Only pacman can pick up items
-    if (can_pick_items) {
-        auto pacman = dynamic_cast<CPacMan &>(character);
-
-        pacman.set_score(pacman.get_score() + 1);
-
-        return true;
-    }
+bool CCoin::pick(CPacMan & pacman) {
+    pacman.set_score(pacman.get_score() + 1);
 
     return false;
 }

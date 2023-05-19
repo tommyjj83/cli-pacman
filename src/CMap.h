@@ -5,9 +5,10 @@
 
 #pragma once
 
+#include <vector>
+#include <memory>
 #include "CField.h"
 #include "CPosition.h"
-#include <vector>
 
 /**
  * Class representing a map, on which the game happens
@@ -30,9 +31,22 @@ class CMap {
         }
     }
 
-    CMap(const CMap & other) = default;
+    CMap(const CMap & other) {
+        m_fields.resize(other.m_fields.size());
+        for (auto & row : m_fields) {
+            row.resize(other.m_fields[0].size());
+        }
 
-    CMap & operator= (const CMap & other) = delete;
+        for (size_t row = 0; row < other.m_fields.size(); row++) {
+            for (size_t column = 0; column < other.m_fields[row].size(); column++) {
+                m_fields[row][column] = std::make_shared<CField>(*other.m_fields[row][column]);
+            }
+        }
+    };
+
+    CMap & operator= (CMap other) {
+        std::swap(m_fields, other.m_fields);
+    };
 
     ~CMap() = default;
 
@@ -75,6 +89,19 @@ class CMap {
      * @param[in] appearance CObjectsAppearance object used to determine appearance of each field
      */
     void print(std::ostream & os, const CObjectsAppearance & appearance) const;
+
+    /**
+     * Chooses a random valid position on the map of the object given. Does all necessary actions, so everything will
+     *      be in valid state after this method is done
+     * @param[out] object Shared pointer to an object to be placed randomly on the map
+     * @returns True, if placement was successful, false otherwise
+     */
+    bool set_random_valid_position(std::shared_ptr<CDynamicObject> & object) const;
+
+    /**
+     * Updates all static items on the map
+     */
+    void update_static_items() const;
 
   private:
     /** @var Stores fields of the map, position on the map corresponds with the indexes in this container */
