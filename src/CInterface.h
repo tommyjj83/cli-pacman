@@ -5,8 +5,7 @@
 
 #pragma once
 
-#include <istream>
-#include <ostream>
+#include <iostream>
 #include <string>
 #include <vector>
 #include "CGame.h"
@@ -30,23 +29,10 @@ class CInterface {
 
     ~CInterface() = default;
 
-
     /**
      * Shows help options of the game
      */
     void print_help() const;
-
-    /**
-     * Prints status of the game
-     * @param[in] game Game, which status should be printed
-     */
-    void print_game_state(const CGame & game) const;
-
-    /**
-     * Prints out given map
-     * @param[in] map Map to be printed
-     */
-    void print_map(const CMap & map) const;
 
     /**
      * Shows default prompt message
@@ -82,7 +68,12 @@ class CInterface {
      */
     void print_commands() const;
 
-  private:
+    /**
+     * Prints out settings
+     * @param[in] settings Settings to be printed
+     */
+    void print_settings(const CGameSettings & settings) const;
+
     /** @var Input stream */
     std::istream & m_is;
     /** @var Output stream */
@@ -92,10 +83,11 @@ class CInterface {
     /** @var Stores keys of each command */
     CCommandKeys m_command_keys;
 
+  private:
     /**
      * Method parses line with commands
      * @param[in] line String to be parsed
      * @returns A vector of commands keys, that were separated by ','
      */
-    std::vector<char> parse_line(const std::string & line) const ;
+    [[nodiscard]] std::vector<char> parse_line(const std::string & line) const ;
 };

@@ -3,6 +3,7 @@
  * @date 5/1/23
  */
 
+#include <ostream>
 #include "CCoin.h"
 #include "CPacMan.h"
 

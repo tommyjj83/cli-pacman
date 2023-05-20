@@ -3,37 +3,28 @@
  * @date 5/1/23
  */
 
+#include <ostream>
 #include <memory>
 #include "CPacMan.h"
 
 using namespace std;
 
-CPosition CPacMan::get_next_position(const CMap & map, const CPosition & pacman_position) {
+CPosition CPacMan::get_next_position() const {
     return m_position + m_direction;
 }
 
 
 bool CPacMan::pick_item() {
     if (auto field = m_field.lock()) {
-        return field->pick_item();
+        return field->pick_item(*this);
     }
 
     return false;
 }
 
 
-void CPacMan::hit_wall() {
-    // Do nothing
-}
-
-
-void CPacMan::print(std::ostream & os, const CObjectsAppearance & appearance) const {
+void CPacMan::print(std::ostream & os, const CObjectsAppearance & appearance) {
     os << appearance.get_appearance("PACMAN");
-}
-
-
-void CPacMan::set_attack_power(size_t new_power) {
-    m_attack_power = new_power;
 }
 
 
@@ -49,4 +40,36 @@ void CPacMan::set_score(size_t new_score) {
 
 size_t CPacMan::get_score() const {
     return m_score;
+}
+
+
+void CPacMan::set_speed(double new_speed) {
+    m_speed = new_speed;
+}
+
+double CPacMan::get_speed() const {
+    return m_speed;
+}
+
+void CPacMan::set_position(const CPosition & new_position, const std::weak_ptr<CField> & new_field) {
+    m_position = new_position;
+    m_field = new_field;
+}
+
+const CPosition & CPacMan::get_position() const {
+    return m_position;
+}
+
+bool CPacMan::subtract_live() {
+    m_lives -= m_lives == 0 ? 0 : 1;
+
+    return m_lives > 0;
+}
+
+void CPacMan::add_live() {
+    m_lives++;
+}
+
+bool CPacMan::is_alive() const {
+    return m_lives > 0;
 }

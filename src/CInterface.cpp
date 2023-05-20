@@ -4,6 +4,7 @@
  */
 
 #include <sstream>
+#include <iomanip>
 #include "CInterface.h"
 
 using namespace std;
@@ -87,11 +88,6 @@ vector<char> CInterface::parse_line(const std::string & line) const {
 }
 
 
-void CInterface::print_map(const CMap & map) const {
-    map.print(m_os, m_appearance);
-}
-
-
 void CInterface::print_message(const std::string & message) const {
     if (!m_os) {
         return;
@@ -148,4 +144,14 @@ void CInterface::print_appearances() const {
     for (const auto & appearance : m_appearance) {
         m_os << "\t" << appearance.first << "\t'" << appearance.second << "'" << endl;
     }
+}
+
+void CInterface::print_settings(const CGameSettings & settings) const {
+    m_os << "Nastavení: " << endl;
+    m_os << "\tNormal ghost speed: " << setprecision(3) << settings.ghost_speed << endl;
+    m_os << "\tVulnerable ghost speed: " << setprecision(3) << settings.vulnerable_ghost_speed << endl;
+    m_os << "\tNormal pacman speed: " << setprecision(3) << settings.pacman_speed << endl;
+    m_os << "\tHunting pacman speed: " << setprecision(3) << settings.hunting_pacman_speed << endl;
+    m_os << "\tHunting time: " << settings.hunting_time << endl;
+    m_os << "\tObjects time to live: " << settings.objects_ttl << endl;
 }

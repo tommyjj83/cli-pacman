@@ -11,6 +11,10 @@
 #include "CPacMan.h"
 #include "CTeleport.h"
 #include "CReadConfiguration.h"
+#include "CGoStraight.h"
+#include "CHuntPacman.h"
+
+#define NUM_OF_MOVING_MODES 3
 
 using namespace std;
 
@@ -66,7 +70,12 @@ CGame CReadConfiguration::load_map(const CInterface & interface, const CObjectsA
         throw logic_error("Error while opening the file");
     }
 
-    return create_game(appearance, lines, settings);
+    try {
+        return create_game(appearance, lines, settings);
+    } catch (const exception & e) {
+        interface.print_message(e.what());
+        throw logic_error("Error while creating a game");
+    }
 }
 
 
@@ -264,25 +273,41 @@ bool CReadConfiguration::is_surrounded_by_walls(char wall, const vector<string> 
 
 
 shared_ptr<CField> CReadConfiguration::create_field(const string & object, size_t x, size_t y,
-                                                    const CGameSettings & settings) {
+                                                    const CGameSettings & settings, CGame & new_game) {
     shared_ptr<CField> new_field = make_shared<CField>(CField{});
     new_field->set_accessibility(true);  // All fields, except the wall, are accessible
 
 
     if (object == "CHERRY") {
         new_field->add_static_object(CCherry{CPosition{x, y}, settings.objects_ttl});
+
     } else if (object == "COIN") {
         new_field->add_static_object(CCoin{CPosition{x, y}, settings.objects_ttl});
+
     } else if (object == "EMPTY_FIELD") {
         // Do nothing
-    } else if (object == "GHOST" || object == "VULNERABLE_GHOST") {
-        CGhost new_object{1, 2, , settings.ghost_speed};    // TODO loading moving mode
+
+    } else if (object == "GHOST" || object == "VULNERABLE_GHOST"){
+        shared_ptr<CMove> move = choose_random_moving_mode();
+        CGhost new_object{1, *move, settings.ghost_speed};
         new_object.set_position(CPosition{x, y}, new_field);
-        new_field->add_dynamic_object(new_object.clone());
+        new_field->m_has_someone_on = true;
+
+        new_game.add_ghost(make_shared<CGhost>(new_object));
+
     } else if (object == "PACMAN") {
-        new_field->add_dynamic_object(CPacMan{3, 1, settings.pacman_speed});
+        if (new_game.m_pacman != nullptr) {
+            throw logic_error("Only one pacman is allowed.");
+        }
+
+        CPacMan new_object{3, settings.pacman_speed};
+        new_object.set_position(CPosition{x, y}, new_field);
+        new_field->m_has_someone_on = true;
+        new_game.m_pacman = make_shared<CPacMan>(new_object);
+
     } else if (object == "WALL") {
         new_field->set_accessibility(false);
+
     }
 
     return new_field;
@@ -362,15 +387,25 @@ CGame CReadConfiguration::create_game(const CObjectsAppearance & appearance,
                 throw logic_error("Object with given appearance not found.");
             }
 
-            // Creates new field and adds it to the map
-            shared_ptr<CField> new_field = create_field(object, x, y, settings);
+            // Creates a new field and adds it to the map
+            // Here the error will be ignored, so it can be handled outside
+            shared_ptr<CField> new_field = create_field(object, x, y, settings, new_game);
             new_map.set_field(CPosition{x, y}, new_field);
-
-            // If I added moving object, the game needs to know that
-            if (new_field->is_occupied(true)) {
-                new_game.add_ghost(new_field->get_dynamic_object());
-            }
         }
+    }
+}
+
+
+shared_ptr<CMove> CReadConfiguration::choose_random_moving_mode() {
+    int random = rand() % (NUM_OF_MOVING_MODES - 1);  // One of them is RUN_AWAY which is not wanted
+
+    switch (random) {
+        case 0:
+            return make_shared<CGoStraight>(CGoStraight{});
+        case 1:
+            return make_shared<CHuntPacman>(CHuntPacman{});
+        default:
+            return make_shared<CHuntPacman>(CHuntPacman{});
     }
 }
 

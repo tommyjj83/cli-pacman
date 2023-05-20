@@ -10,6 +10,7 @@
 #include "CField.h"
 #include "CPosition.h"
 
+
 /**
  * Class representing a map, on which the game happens
  */
@@ -68,12 +69,12 @@ class CMap {
     [[nodiscard]] bool position_is_valid(const CPosition & position) const;
 
     /**
-     * This method returns field on given coordinates
+     * This method returns shared pointer to a field on given coordinates
      * @param[in] position Position of desired field
      * @throws std::out_of_range if indexes are not on the map
-     * @returns Field located on given coordinates
+     * @returns Shared pointer to a field located on given coordinates, or nullptr if position is out of the map
      */
-    [[nodiscard]] CField & get_field(const CPosition & position) const;
+    [[nodiscard]] std::shared_ptr<CField> get_field(const CPosition & position) const;
 
     /**
      * Places given field on the map on the position specified. Checks the validity of the position
@@ -84,24 +85,22 @@ class CMap {
     bool set_field(const CPosition & position, std::shared_ptr<CField> field_to_add);
 
     /**
-     * Prints out the map
-     * @param[out] os Output stream to use for output
-     * @param[in] appearance CObjectsAppearance object used to determine appearance of each field
+     * Chooses a random valid position on the map of the object given.
+     * @returns Random valid (accessible and not occupied) position on the map, or CPosition{LLONG_MAX, LLONG_MAX} if
+     *      no such position exists
      */
-    void print(std::ostream & os, const CObjectsAppearance & appearance) const;
-
-    /**
-     * Chooses a random valid position on the map of the object given. Does all necessary actions, so everything will
-     *      be in valid state after this method is done
-     * @param[out] object Shared pointer to an object to be placed randomly on the map
-     * @returns True, if placement was successful, false otherwise
-     */
-    bool set_random_valid_position(std::shared_ptr<CDynamicObject> & object) const;
+    [[nodiscard]] CPosition get_random_valid_position() const;
 
     /**
      * Updates all static items on the map
      */
     void update_static_items() const;
+
+    /**
+     * Gets size of the map as CPosition object, where m_x is number of rows and m_y is number of columns
+     * @returns CPosition representing size of the map
+     */
+    [[nodiscard]] CPosition get_map_size() const;
 
   private:
     /** @var Stores fields of the map, position on the map corresponds with the indexes in this container */

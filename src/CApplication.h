@@ -9,7 +9,6 @@
 #include <memory>
 #include "CGame.h"
 #include "CInterface.h"
-#include "CCommand.h"
 
 /**
  * Class responsible for the run of the application.

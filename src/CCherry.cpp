@@ -3,6 +3,7 @@
  * @date 5/1/23
  */
 
+#include <ostream>
 #include "CCherry.h"
 
 void CCherry::print(std::ostream & os, const CObjectsAppearance & appearance) {
@@ -10,12 +11,8 @@ void CCherry::print(std::ostream & os, const CObjectsAppearance & appearance) {
 }
 
 
-bool CCherry::pick(CDynamicObject & character, bool can_pick_items) {
-    if (can_pick_items) {
-        character.add_live();
+bool CCherry::pick(CPacMan & character) {
+    character.add_live();
 
-        return true;
-    }
-
-    return false;
+    return true;
 }

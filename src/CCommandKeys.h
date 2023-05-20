@@ -37,7 +37,7 @@ class CCommandKeys {
      * @param[in] key Key which command should be determined
      * @returns Name of the command invoked by given key. If the command was not found, returns empty string
      * */
-    std::string get_command(char key) const;
+    [[nodiscard]] std::string get_command(char key) const;
 
     /**
      * Provides iterator to the beginning of the keys map

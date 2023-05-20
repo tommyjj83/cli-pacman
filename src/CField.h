@@ -6,7 +6,6 @@
 #pragma once
 
 #include <memory>
-#include "CDynamicObject.h"
 #include "CStaticObject.h"
 #include "CObjectsAppearance.h"
 
@@ -19,7 +18,6 @@ class CField {
 
     CField(const CField & other) {
         m_static_object = other.m_static_object->clone();
-        m_moving_object = other.m_moving_object;
         m_is_accessible = other.m_is_accessible;
     }
 
@@ -39,28 +37,13 @@ class CField {
     void update_static_object();
 
     /**
-     * Adds a dynamic object that is currently located on this field
-     * @param[in] object Weak pointer to an object, that should be added
-     */
-    void add_dynamic_object(std::weak_ptr<CDynamicObject> object);
-
-    /**
-     * Deletes a dynamic object that is currently located on this field
-     */
-    void del_dynamic_object();
-
-    /**
-     * Gets a dynamic object that is currently located on this field.
-     * @returns Shared pointer to the object currently located on this field, nullptr if no object is on this field
-     */
-    std::shared_ptr<CDynamicObject> get_dynamic_object();
-
-    /**
      * Prints out the field according to its state
      * @param[in, out] os Output stream to be used
      * @param[in] appearance Object describing appearance of objects
+     * @returns True, if printing was successful, false otherwise
+     *      False will be returned, if there is someone on the field, which cannot be printed from field
      */
-    void print(std::ostream & os, const CObjectsAppearance & appearance) const;
+    bool print(std::ostream & os, const CObjectsAppearance & appearance) const;
 
     /**
      * Determines, whether the field is accessible, eg. if its not a wall
@@ -74,7 +57,7 @@ class CField {
      * @param[in] pacman Pacman which is on the field
      * @return True, if picking was successful, false otherwise
      */
-    bool pick_item(CDynamicObject & pacman);
+    bool pick_item(CPacMan & pacman);
 
     /**
      * Determines, whether the field is occupied by dynamic, or static object
@@ -89,11 +72,12 @@ class CField {
      */
     void set_accessibility(bool accessible);
 
+    /** @var Flag representing whether ghost or pacman are on this field */
+    bool m_has_someone_on = false;
+
   private:
     /** @var Static object lying on this field */
     std::unique_ptr<CStaticObject> m_static_object;
-    /** @var Dynamic object located on this field */
-    std::weak_ptr<CDynamicObject> m_moving_object;
-    /** @var Flag representing whether the field is accessible */
+    /** @var Flag representing whether the field is accessible (if its wall or not) */
     bool m_is_accessible = false;
 };

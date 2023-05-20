@@ -4,10 +4,33 @@
  */
 
 #include <set>
-#include <limits>
+#include <stdexcept>
 #include "CGame.h"
 
 using namespace std;
+
+void CGame::print(const CInterface & interface) const {
+    // This part of the code prints out the map
+    CPosition map_size = m_map.get_map_size();
+
+    for (size_t row = 0; row < map_size.m_x; row++) {
+        for (size_t column = 0; column < map_size.m_y; column++) {
+            if (m_map.get_field(CPosition{row, column})->print(interface.m_os, interface.m_appearance) == true) {
+                continue;
+            }
+
+            if (CPosition{row, column} == m_pacman->get_position()) {
+                CPacMan::print(interface.m_os, interface.m_appearance);
+                continue;
+            }   // else it is a ghost
+
+            m_ghosts[0]->print(interface.m_os, interface.m_appearance);
+        }
+
+        interface.m_os << '\n';
+    }
+}
+
 
 void CGame::set_map(const CMap & new_map) {
     m_map = new_map;
@@ -19,7 +42,7 @@ const CMap & CGame::get_map() const {
 }
 
 
-void CGame::add_ghost(const shared_ptr<CDynamicObject> & ghost) {
+void CGame::add_ghost(const shared_ptr<CGhost> & ghost) {
     m_ghosts.emplace_back(ghost);
 }
 
@@ -33,7 +56,7 @@ void CGame::update() {
     delete_inactive();
 
     // Which can happen only when pacman is hunting
-    if (m_pacman->get_speed() == m_settings.hunting_pacman_speed) {
+    if (m_pacman->is_hunting) {
         hunting_time++;
     }
 
@@ -46,18 +69,15 @@ void CGame::update() {
 
 
 void CGame::delete_inactive() {
-    vector<shared_ptr<CDynamicObject>> new_vector;
-
-    for (auto & itr : m_ghosts) {
-        if (itr->is_alive()) {
-            new_vector.emplace_back(itr);
+    // Here it's assumed, that only one ghost can be killed in one move
+    for (auto ghost = m_ghosts.begin(); ghost != m_ghosts.end(); ghost++) {
+        if ((*ghost)->is_alive()) {
             continue;
         }
 
-        m_map.get_field(itr->get_position()).del_dynamic_object();
+        m_ghosts.erase(ghost);
+        m_map.get_field((*ghost)->get_position())->m_has_someone_on = false;
     }
-
-    m_ghosts = new_vector;
 }
 
 
@@ -66,13 +86,18 @@ void CGame::pick_items() {
     m_pacman->pick_item();
 
     // The item was not teleport, so it already did its work
-    if (m_pacman->get_position() == old_position && m_pacman->get_attack_power() != numeric_limits<size_t>::max()) {
+    if (m_pacman->get_position() == old_position && !m_pacman->is_hunting) {
         return;
     }
 
     // It's hunting time
-    if (m_pacman->get_attack_power() == numeric_limits<size_t>::max()) {
+    // Here it doesn't matter, if start_hunting() will be called more times. It has no effect if it is already set
+    if (m_pacman->is_hunting) {
         start_hunting();
+    }
+
+    // So teleport was not picked up
+    if (m_pacman->get_position() == old_position) {
         return;
     }
 
@@ -80,123 +105,158 @@ void CGame::pick_items() {
 
     // If there was no-one on the other side of the teleport, just delete this object from old field and add it on
     // the new field (teleported)
-    if (!m_map.get_field(m_pacman->get_position()).is_occupied(true)) {
-        m_map.get_field(old_position).del_dynamic_object();
-        m_map.get_field(m_pacman->get_position()).add_dynamic_object(m_pacman->clone());
+    if (!m_map.get_field(m_pacman->get_position())->is_occupied(true)) {
+        m_pacman->set_position(m_pacman->get_position(), m_map.get_field(m_pacman->get_position()));
+        m_map.get_field(old_position)->m_has_someone_on = false;
+        m_map.get_field(m_pacman->get_position())->m_has_someone_on = true;
 
         return;
     }
 
-    // Handle collision
-    collision(m_pacman, m_map.get_field(m_pacman->get_position()).get_dynamic_object());
-    m_map.set_random_valid_position(m_pacman);     // Sets random position for pacman
+    m_pacman->set_position(m_pacman->get_position(), m_map.get_field(m_pacman->get_position()));
+    m_map.get_field(old_position)->m_has_someone_on = false;
+    m_map.get_field(m_pacman->get_position())->m_has_someone_on = true;
+
+    // Handle collision of pacman with a ghost
+    pacman_collision();
 }
 
 
 void CGame::update_positions() {
-    // Next positions of ghosts
-    for (const auto & character: m_ghosts) {
+    // New position of Pacman
+    int number_or_moves = static_cast<int>(m_pacman->get_speed());
+    if (rand() % 100 < (m_pacman->get_speed() - number_or_moves) * 100) {  // Counts decimal places
+        number_or_moves++;
+    }
+
+    for (int i = 0; i < number_or_moves; i++) {
+        // Possible next position of the object
+        CPosition possible_position = m_pacman->get_next_position();
+        CPosition old_position = m_pacman->get_position();
+
+        // Since the position is not valid, do nothing, carry on
+        if (!m_map.position_is_valid(possible_position) || possible_position == old_position) {
+            continue;
+        }
+
+        // Here I know that the position is valid and different
+
+        // Check for collisions
+        if (m_map.get_field(possible_position)->is_occupied(true)) {
+            // Preparation for the function, which needs pacman to be on the same position with the ghost
+            m_pacman->set_position(possible_position, m_map.get_field(possible_position));
+            m_map.get_field(old_position)->m_has_someone_on = false;
+            m_map.get_field(possible_position)->m_has_someone_on = true;
+
+            pacman_collision();     // Handles everything about collisions
+            break;
+        }
+
+        m_pacman->set_position(possible_position, m_map.get_field(possible_position));
+        m_map.get_field(old_position)->m_has_someone_on = false;
+        m_map.get_field(possible_position)->m_has_someone_on = true;
+
+        m_pacman->pick_item();
+    }
+
+    // This position does not change, and if pacman is caught, the round ends anyway
+    CPosition pacman_position = m_pacman->get_position();
+    for (const auto & ghost: m_ghosts) {
         // Determines, how many times should the object move
-        int number_or_moves = static_cast<int>(character->get_speed());
-        if (rand() % 100 < (character->get_speed() - number_or_moves) * 100) {  // Counts decimal places
+        number_or_moves = static_cast<int>(ghost->get_speed());
+        if (rand() % 100 < (ghost->get_speed() - number_or_moves) * 100) {  // Counts decimal places
             number_or_moves++;
         }
 
         for (int i = 0; i < number_or_moves; i++) {
-            move_one_field(character);
-        }
+            // Possible next position of the object
+            CPosition possible_position = ghost->get_next_position(m_map, pacman_position);
+            CPosition old_position = ghost->get_position();
 
-        // New position of Pacman
-        number_or_moves = static_cast<int>(m_pacman->get_speed());
-        if (rand() % 100 < (m_pacman->get_speed() - number_or_moves) * 100) {  // Counts decimal places
-            number_or_moves++;
-        }
+            if (!m_map.position_is_valid(possible_position) || possible_position == old_position) {
+                // It just stays on the same spot
+                return;
+            }
 
-        for (int i = 0; i < number_or_moves; i++) {
-            move_one_field(m_pacman);
-            m_pacman->pick_item();
-        }
+            // Here I know that the position is valid
 
+            // If the field isn't occupied, just change the position
+            if (!m_map.get_field(possible_position)->is_occupied(true)) {
+                ghost->set_position(possible_position, m_map.get_field(possible_position));
+                m_map.get_field(old_position)->m_has_someone_on = false;
+                m_map.get_field(possible_position)->m_has_someone_on = true;
+
+                return;
+            }
+
+            // The collision is with pacman
+            if (pacman_position == possible_position) {
+                ghost->set_position(possible_position, m_map.get_field(possible_position));
+                m_map.get_field(old_position)->m_has_someone_on = false;
+                m_map.get_field(possible_position)->m_has_someone_on = true;
+                pacman_collision();
+            } else {    // The collision is with another ghost
+                swap_positions(ghost, get_ghost_with_position(possible_position));
+            }
+        }
     }
 }
 
 
-void CGame::collision(shared_ptr<CDynamicObject> & first, shared_ptr<CDynamicObject> second) const {
-    if (first->get_attack_power() > second->get_attack_power()) {
-        first->subtract_live();
-        m_map.set_random_valid_position(second);
-    } else if (first->get_attack_power() < second->get_attack_power()) {
-        second->subtract_live();
-        m_map.set_random_valid_position(first);
-    } else {
-        swap_positions(first, second);
-    }
-}
-
-
-void CGame::swap_positions(const shared_ptr<CDynamicObject> & first, const shared_ptr<CDynamicObject> & second) const {
+void CGame::swap_positions(const shared_ptr<CGhost> & first, const shared_ptr<CGhost> & second) const {
     const CPosition & first_position = first->get_position();
     const CPosition & second_position = second->get_position();
 
-    try {
-        first->set_position(second_position, m_map.get_field(second_position));
-        second->set_position(first_position, m_map.get_field(first_position));
-
-        m_map.get_field(first_position).add_dynamic_object(second);
-        m_map.get_field(second_position).add_dynamic_object(first);
-    } catch (const exception & e) {
-        // Get field should always work
-        throw logic_error("Unexpected behaviour in CGame::swap_positions().");
-    }
+    // Here, since it just swaps positions, the positions should be valid
+    first->set_position(second_position, m_map.get_field(second_position));
+    second->set_position(first_position, m_map.get_field(first_position));
 }
 
 
-void CGame::move_one_field(shared_ptr<CDynamicObject> & object) const {
-    // Possible next position of the object
-    CPosition possible_position = object->get_next_position(m_map, object->get_position());
-
-    if (!m_map.position_is_valid(possible_position)) {
-        // Pass the information to the object, that he hit the wall
-        // Here I assume, since all objects move one field ad the time, that it really hit the wall, not leaved
-        // the map
-        object->hit_wall();
-
-        return;
-    }
-
-    // Here I know that the position is valid
-
-    // Check for collisions
-    if (m_map.get_field(possible_position).is_occupied(true)) {
-        collision(object, m_map.get_field(possible_position).get_dynamic_object());
-        return;
-    }
-
-    // Finally change position
-    m_map.get_field(object->get_position()).del_dynamic_object();
-    m_map.get_field(possible_position).add_dynamic_object(object);
-    object->set_position(possible_position, m_map.get_field(possible_position));
-}
-
-
-void CGame::start_hunting() {
+void CGame::start_hunting() const {
     m_pacman->set_speed(m_settings.hunting_pacman_speed);
-    // This assumes that all ghosts have the same attack power (which they should)
-    m_pacman->set_attack_power(m_ghosts[0]->get_attack_power() + 1);
+    m_pacman->is_hunting = true;
 
     for (const shared_ptr<CGhost> & ghost : m_ghosts) {
         ghost->set_speed(m_settings.vulnerable_ghost_speed);
         ghost->activate_moving_mode(EMovingMode::RUN_AWAY, m_settings.vulnerable_ghost_speed);
+        ghost->m_is_being_hunted = true;
     }
 }
 
-void CGame::end_hunting() {
+
+void CGame::end_hunting() const {
     m_pacman->set_speed(m_settings.pacman_speed);
-    // This assumes that all ghosts have the same attack power (which they should)
-    m_pacman->set_attack_power(1);
+    m_pacman->is_hunting = false;
 
     for (const shared_ptr<CGhost> & ghost : m_ghosts) {
         ghost->set_speed(m_settings.ghost_speed);
         ghost->activate_moving_mode(EMovingMode::NORMAL, m_settings.vulnerable_ghost_speed);
+        ghost->m_is_being_hunted = false;
+    }
+}
+
+
+std::shared_ptr<CGhost> CGame::get_ghost_with_position(const CPosition & position) const {
+    for (auto & ghost : m_ghosts) {
+        if (ghost->get_position() == position) {
+            return ghost;
+        }
+    }
+
+    return nullptr;
+}
+
+
+void CGame::pacman_collision() const {
+    if (m_pacman->is_hunting) {
+        get_ghost_with_position(m_pacman->get_position())->kill();
+        m_pacman->set_position(m_pacman->get_position(), m_map.get_field(m_pacman->get_position()));
+    } else {
+        m_pacman->subtract_live();
+
+        CPosition new_position = m_map.get_random_valid_position();
+        m_pacman->set_position(new_position, m_map.get_field(new_position));
+        m_map.get_field(new_position)->m_has_someone_on = true;
     }
 }

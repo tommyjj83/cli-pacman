@@ -23,7 +23,7 @@ void CApplication::run() {
 
 void CApplication::run_game() {
     while (true) {
-        m_interface->print_map(m_game->get_map());
+        m_game->print(*m_interface);
         m_interface->print_prompt_message();
 
         std::vector<string> user_commands = m_interface->get_commands(true);

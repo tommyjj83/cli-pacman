@@ -82,12 +82,13 @@ class CReadConfiguration {
      * @param[in] object Object to be placed on a new field or field to be created
      * @param[in] x x coordinate of the new field
      * @param[in] y y coordinate of the new field
-     * @param[in] static_object_ttl Time to live of a static object
-     * @throws std::logic_error if the appearance of the object is unknown
+     * @param[in] settings Current setting of the game
+     * @param[in, out] new_game The game, into which will be the field placed
+     * @throws std::logic_error If there are more than one pacman
      * @returns Shared pointer to field constructed according to given parameters
      */
     [[nodiscard]] static std::shared_ptr<CField> create_field(const std::string & object, size_t x, size_t y,
-                                                              const CGameSettings & settings);
+                                                              const CGameSettings & settings, CGame & new_game);
 
     /**
      * This method handles teleports. It validates if there is correct number of them and inserts them into the map.
@@ -97,7 +98,7 @@ class CReadConfiguration {
      * @param[in] teleport_appearance Appearance of teleport
      * @returns Returns true, if even(correct) number of teleports was on a map, false otherwise
      */
-    static bool handle_teleports (const std::vector<std::string> & string_map, CMap & map, char teleport_appearance);
+    static bool handle_teleports(const std::vector<std::string> & string_map, CMap & map, char teleport_appearance);
 
     /**
      * Creates a game according to the map provided.
@@ -116,4 +117,10 @@ class CReadConfiguration {
      * @returns Pair, where the first element is the object, and second is its appearance
      */
     [[nodiscard]] static std::pair<std::string, char> parse_line(const std::string & line);
+
+    /**
+     * Chooses a random moving mode
+     * @returns Shared pointer to randomly chosen moving mode
+     */
+    static std::shared_ptr<CMove> choose_random_moving_mode() ;
 };

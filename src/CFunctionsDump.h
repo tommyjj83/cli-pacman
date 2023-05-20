@@ -7,7 +7,6 @@
 
 #include <map>
 #include "CApplication.h"
-#include "CCommand.h"
 
 /**
  * This class stores all the commands

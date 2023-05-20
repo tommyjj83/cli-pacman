@@ -11,6 +11,7 @@
 #include "CMap.h"
 #include "CPacMan.h"
 #include "CGhost.h"
+#include "CInterface.h"
 
 /**
  * Class representing a single game
@@ -29,6 +30,12 @@ class CGame {
     ~CGame() = default;
 
     /**
+     * Prints out the game state
+     * @param[in] interface Interface using which the game will be printed
+     */
+    void print(const CInterface & interface) const;
+
+    /**
      * Map getter
      * @returns Returns m_map
      */
@@ -44,7 +51,7 @@ class CGame {
      * Adds a moving object into the game
      * @param[in] Ghost Shared pointer to CDynamicObject (ghost) to be added
      */
-    void add_ghost(const std::shared_ptr<CDynamicObject> & ghost);
+    void add_ghost(const std::shared_ptr<CGhost> & ghost);
 
     /**
      * Function handles updates after every round
@@ -53,7 +60,7 @@ class CGame {
     void update();
 
     /** @var Pointer to the main character */
-    std::shared_ptr<CDynamicObject> m_pacman;
+    std::shared_ptr<CPacMan> m_pacman;
 
   private:
     /** @var A map on which the game is happening */
@@ -64,14 +71,12 @@ class CGame {
     CGameSettings m_settings;
 
     /**
-     * Function deletes inactive objects from m_ghosts
-     *      This function will do NOTHING with pacman
+     * Function deletes inactive objects from m_ghosts. This function won't do anything with pacman
      */
     void delete_inactive();
 
     /**
      * Function that handles picking up items
-     * @throws std::logic_error if field was not found on the map in CGame::swap_positions().
      */
     void pick_items();
 
@@ -81,38 +86,33 @@ class CGame {
     void update_positions();
 
     /**
-     * Function that handles collision of two objects. Object with lower attack_power will lose one live and be
-     *      respawned randomly on the map. If both objects have the same attack power, they will just swap positions
-     * @param[in, out] first First object that collided
-     * @param[in, out] second Second object that collided
-     * @throws std::logic_error if field was not found on the map in CGame::swap_positions().
-     *      This error should not occur
+     * Swaps positions of two ghosts, not changing anything else
+     * @param[in, out] first First ghost
+     * @param[in, out] second Second ghost
      */
-    void collision(std::shared_ptr<CDynamicObject> & first, std::shared_ptr<CDynamicObject> second) const;
-
-    /**
-     * Swaps positions of two objects, not changing anything else
-     * @param[in, out] first First object
-     * @param[in, out] second Second object
-     * @throws std::logic_error if field was not found on the map. This error should not occur
-     */
-    void swap_positions(const std::shared_ptr<CDynamicObject> & first,
-                        const std::shared_ptr<CDynamicObject> & second) const;
-
-    /**
-     * Method that handles all operations necessary for moving one field further
-     * @param[in, out] object Object, that should move
-     */
-    void move_one_field(std::shared_ptr<CDynamicObject> & object) const;
+    void swap_positions(const std::shared_ptr<CGhost> & first, const std::shared_ptr<CGhost> & second) const;
 
     /**
      * Method handles setting up a hunting, eg. when pacman can kill ghosts
      *      Assumes
      */
-    void start_hunting();
+    void start_hunting() const;
 
     /**
      * Method handles ending hunting, eg. when pacman can no longer kill ghosts
      */
-    void end_hunting();
+    void end_hunting() const;
+
+    /**
+     * Gets ghost at given position
+     * @param[in] position Position, on which the ghost should be found
+     * @returns Shared pointer to the ghost on given position or nullptr if no ghost on given position was found
+     */
+    [[nodiscard]] std::shared_ptr<CGhost> get_ghost_with_position(const CPosition & position) const;
+
+    /**
+     * This method handles, when pacman collides with a ghost. This function assumes, that both ghost and a pacman
+     *      are on the same field
+     */
+    void pacman_collision() const;
 };

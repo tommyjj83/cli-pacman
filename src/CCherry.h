@@ -23,5 +23,5 @@ class CCherry : public CStaticObject {
         return std::make_unique<CCherry>(*this);
     }
 
-    bool pick(CDynamicObject & character, bool can_pick_items) override;
+    bool pick(CPacMan & character) override;
 };

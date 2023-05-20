@@ -3,13 +3,14 @@
  * @date 5/1/23
  */
 
+#include <ostream>
 #include "CField.h"
 
 using namespace std;
 
-void CField::print(std::ostream & os, const CObjectsAppearance & appearance) const {
-    if (auto locked = m_moving_object.lock()) {     // Moving object has the highest priority
-        locked->print(os, appearance);
+bool CField::print(std::ostream & os, const CObjectsAppearance & appearance) const {
+    if (m_has_someone_on) {     // Moving object has the highest priority, but it's not printed here
+        return false;
     } else if (m_static_object) {   // Secondly the static object
         m_static_object->print(os, appearance);
     } else if (!m_is_accessible) {  // It's wall
@@ -31,7 +32,7 @@ bool CField::pick_item(CPacMan & pacman) {
     }
 
     // If it's not a teleport, the item should be deleted after pickup
-    if (old_position == object->get_position()) {
+    if (old_position == pacman.get_position()) {
         m_static_object.reset();
     }
 
@@ -46,29 +47,10 @@ bool CField::is_accessible() const {
 
 bool CField::is_occupied(bool dynamic) const {
     if (dynamic) {
-        return m_moving_object.lock() ? true : false;
+        return m_has_someone_on;
     } else {
         return m_static_object ? true : false;
     }
-}
-
-
-void CField::add_dynamic_object(std::weak_ptr<CDynamicObject> object) {
-    m_moving_object = std::move(object);
-}
-
-
-void CField::del_dynamic_object() {
-    m_moving_object.reset();
-}
-
-
-shared_ptr<CDynamicObject> CField::get_dynamic_object() {
-    if (auto locked = m_moving_object.lock()) {
-        return locked;
-    }
-
-    return nullptr;
 }
 
 
