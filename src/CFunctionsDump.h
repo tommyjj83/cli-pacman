@@ -5,63 +5,30 @@
 
 #pragma once
 
+#include <map>
 #include "CApplication.h"
 #include "CCommand.h"
 
+/**
+ * This class stores all the commands
+ */
 class CFunctionsDump {
-    /**
-     * Creates a new game of PacMan
-     * @param[out] application Application, in which the PacMan will be running
-     * @returns Executable command with this functionality
-     */
-    CCommand create_new_game(CApplication & application);
+  public:
+    static void go_left(const CGame & game);
 
-    /**
-     * Print out help for the game
-     * @param[in] application Application, in which the PacMan is running
-     * @returns Executable command with this functionality
-     */
-    [[nodiscard]] CCommand print_help(const CApplication & application) const;
+    static void go_right(const CGame & game);
 
-    /**
-     * PacMan changes direction to left
-     * @param[out] application Application, in which the PacMan is running
-     * @returns Executable command with this functionality
-     */
-    CCommand go_left(CApplication & application);
+    static void go_up(const CGame & game);
 
-    /**
-     * PacMan changes direction to right
-     * @param[out] application Application, in which the PacMan is running
-     * @returns Executable command with this functionality
-     */
-    CCommand go_right(CApplication & application);
+    static void go_down(const CGame & game);
 
-    /**
-     * PacMan changes direction to up
-     * @param[out] application Application, in which the PacMan is running
-     * @returns Executable command with this functionality
-     */
-    CCommand go_up(CApplication & application);
+    static void quit(CApplication & application);
 
-    /**
-     * PacMan changes direction to down
-     * @param[out] application Application, in which the PacMan is running
-     * @returns Executable command with this functionality
-     */
-    CCommand go_down(CApplication & application);
+    static void new_game(CApplication & application);
 
-    /**
-     * PacMan shoots if he has a gun
-     * @param[in, out] application Application, in which the PacMan is running
-     * @returns Executable command with this functionality
-     */
-    CCommand shoot(CApplication & application);
+    static void help(const CInterface & interface);
 
-    /**
-     * Quits from the application
-     * @param[out] application Application, in which the PacMan is running
-     * @returns Executable command with this functionality
-     */
-    CCommand quit(CApplication & application);
+    static void print_appearances(const CInterface & interface);
+
+    static void print_commands(const CInterface & interface);
 };

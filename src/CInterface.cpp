@@ -3,15 +3,149 @@
  * @date 5/6/23
  */
 
+#include <sstream>
 #include "CInterface.h"
 
 using namespace std;
+
+string CInterface::read_line() const {
+    if (!m_is) {
+        return "";
+    }
+
+    string line;
+
+    getline(m_is, line);
+
+    return line;
+}
+
+
+vector<string> CInterface::get_commands(bool game_is_on) const {
+    vector<string> commands;
+
+    while (true) {
+        string line = read_line();
+
+        if (line.empty()) {
+            continue;
+        }
+
+        vector<char> command_keys = parse_line(line);
+
+        for (char key : command_keys) {
+            string command = m_command_keys.get_command(key);
+
+            // If command was not found
+            if (command.empty()) {
+                print_message("Command for '" + string{key} + "' not found.");
+                continue;
+            }
+
+            // If the command isn't available in this state of the application
+            if (!m_command_keys.command_is_available(command, game_is_on)) {
+                print_message("Command " + command + " not available in this state.");
+                continue;
+            }
+
+            // Everything is OK
+            commands.push_back(command);
+        }
+
+        break;
+    }
+
+    return commands;
+}
+
+
+vector<char> CInterface::parse_line(const std::string & line) const {
+    istringstream iss{line};
+    vector<char> to_return;
+
+    string command;
+    while (getline(iss, command, ',')) {
+        // Trim the command key
+        size_t first_letter = command.find_first_not_of(" \t\n");
+        if (first_letter == string::npos) {     // No letters between commas
+            continue;
+        }
+
+        size_t last_letter = command.find_last_not_of(" \t\n");
+        command = line.substr(first_letter, last_letter - first_letter + 1);
+
+        // Check, if length is valid, if so add it to the vector
+        if (command.length() > 1) {
+            print_message("Unknown key: " + command);
+            continue;
+        }
+
+        to_return.push_back(command[0]);    // I know that the length of the string is 1
+    }
+
+    return to_return;
+}
+
 
 void CInterface::print_map(const CMap & map) const {
     map.print(m_os, m_appearance);
 }
 
 
-CObjectsAppearance CInterface::get_appearance() {
-    return m_appearance;
+void CInterface::print_message(const std::string & message) const {
+    if (!m_os) {
+        return;
+    }
+
+    m_os << message << endl;
+}
+
+
+void CInterface::print_prompt_message() const {
+    if (!m_os) {
+        return;
+    }
+
+    m_os << "Zadej další příkazy:" << endl;
+}
+
+
+void CInterface::print_help() const {
+    if (!m_os) {
+        return;
+    }
+
+    m_os << "Možnosti:" << endl << endl;
+
+    m_os << "Vypiš příkazy: " << m_command_keys.get_key("PRINT_APPEARANCES");
+
+    m_os << "Vypiš příkazy: " << m_command_keys.get_key("PRINT_COMMANDS");
+
+    m_os << "Konec hry/aplikace: " << m_command_keys.get_key("QUIT");
+}
+
+
+void CInterface::print_commands() const {
+    if (!m_os) {
+        return;
+    }
+
+    m_os << "Jednotlivé příkazy:" << endl;
+
+    for (const auto & command : m_command_keys) {
+        m_os << "\t" << command.first << "\t" << command.second << endl;
+    }
+}
+
+
+void CInterface::print_appearances() const {
+    if (!m_os) {
+        return;
+    }
+
+    m_os << "Vzhled jednotlivých objektů:" << endl;
+
+    for (const auto & appearance : m_appearance) {
+        m_os << "\t" << appearance.first << "\t'" << appearance.second << "'" << endl;
+    }
 }

@@ -32,25 +32,29 @@ void CObjectsAppearance::initialize_default() {
 
 
 void CObjectsAppearance::change_appearance(const std::string & object, char new_value) {
-    auto itr = m_appearances.find(object);
-    if (itr == m_appearances.end()) {
+    auto itr_appearance = m_appearances.find(object);
+    if (itr_appearance == m_appearances.end()) {
         throw invalid_argument("Object not found.");
     }
 
-    // Here it has to be inside
-    m_objects.erase(itr->second);
-    if (m_objects.emplace(new_value, object).second == false) {
+    auto itr_object = m_objects.find(new_value);
+    if (itr_object != m_objects.end()) {
         throw invalid_argument("Two objects cannot have the same appearance.");
     }
 
-    itr->second = new_value;
+    // Here the object exists and its appearance will be unique
+
+    itr_appearance->second = new_value;
+
+    m_objects.erase(itr_object);
+    m_objects.emplace(new_value, object);
 }
 
 
 char CObjectsAppearance::get_appearance(const std::string & object) const {
     auto itr = m_appearances.find(object);
     if (itr == m_appearances.end()) {
-        throw invalid_argument("Objects appearance not found.");
+        return '\0';
     }
 
     return itr->second;
@@ -64,4 +68,14 @@ const std::string & CObjectsAppearance::get_object(const char appearance) const 
     }
 
     return itr->second;
+}
+
+
+map<string, char>::const_iterator CObjectsAppearance::begin() const {
+    return m_appearances.begin();
+}
+
+
+map<string, char>::const_iterator CObjectsAppearance::end() const {
+    return m_appearances.end();
 }

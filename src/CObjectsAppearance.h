@@ -29,10 +29,9 @@ class CObjectsAppearance {
     void change_appearance(const std::string & object, char new_value);
 
     /**
-     * Searches and returns appearance of given object
+     * Searches and returns appearance of given object, or \0 if the object was not found
      * @param[in] object Object which appearance should be determined
-     * @throw std::invalid_argument if appearance of given object is not found
-     * @returns Character representing given objects appearance
+     * @returns Character representing given objects appearance, or \0 if the object was not found
      */
     [[nodiscard]] char get_appearance(const std::string & object) const;
 
@@ -43,6 +42,10 @@ class CObjectsAppearance {
      * @returns The object with given appearance
      */
     [[nodiscard]] const std::string & get_object(char appearance) const;
+
+    [[nodiscard]] std::map<std::string, char>::const_iterator begin() const;
+
+    [[nodiscard]] std::map<std::string, char>::const_iterator end() const;
 
   private:
     /** @var Map storing characters, that represent objects appearance */

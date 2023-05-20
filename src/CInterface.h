@@ -60,10 +60,17 @@ class CInterface {
     void print_message(const std::string & message) const;
 
     /**
-     * Parses an input from the user, so that every command is separated
-     * @returns Returns vector of parsed commands
+     * Parses an input from the user, so that every command is separated. Checks if the command is available
+     * @param[in] game_is_on If the game is running or not yet
+     * @returns Returns vector of names of commands
      */
-    std::vector<std::string> get_input() const;
+    [[nodiscard]] std::vector<std::string> get_commands(bool game_is_on) const;
+
+    /**
+     * Loads a line from the input stream. If input stream is not available, returns empty string
+     * @returns A string read from the input stream
+     */
+    [[nodiscard]] std::string read_line() const;
 
     /**
      * Prints out appearances of all objects.
@@ -71,10 +78,9 @@ class CInterface {
     void print_appearances() const;
 
     /**
-     * m_appearance getter
-     * @returns m_appearance
+     * Prints out commands and its keys
      */
-    CObjectsAppearance get_appearance();
+    void print_commands() const;
 
   private:
     /** @var Input stream */
@@ -85,4 +91,11 @@ class CInterface {
     CObjectsAppearance m_appearance;
     /** @var Stores keys of each command */
     CCommandKeys m_command_keys;
+
+    /**
+     * Method parses line with commands
+     * @param[in] line String to be parsed
+     * @returns A vector of commands keys, that were separated by ','
+     */
+    std::vector<char> parse_line(const std::string & line) const ;
 };

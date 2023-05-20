@@ -70,6 +70,11 @@ class CDynamicObject {
     virtual void hit_wall() = 0;
 
     /**
+     * Changes objects direction
+     */
+    void change_direction(const EDirection & new_direction);
+
+    /**
      * Sets new position of the object. This method can be called without @new_field but be cautious, since this will
      *      change just the position, but the pointer to the field itself will not be changed. This might lead to
      *      undefined behaviour

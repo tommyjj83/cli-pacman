@@ -28,13 +28,47 @@ class CCommandKeys {
     /**
      * Searches and returns key of given command
      * @param[in] command Command which key should be determined
-     * @throw std::invalid_argument If key of given command is not found
-     * @returns Character representing given command
+     * @returns Character representing given command. If the key was not found, returns \0 (terminating null)
      * */
     [[nodiscard]] char get_key(const std::string & object) const;
 
+    /**
+     * Searches and returns command of given key
+     * @param[in] key Key which command should be determined
+     * @returns Name of the command invoked by given key. If the command was not found, returns empty string
+     * */
+    std::string get_command(char key) const;
+
+    /**
+     * Provides iterator to the beginning of the keys map
+     * @returns Iterator to the beginning of the keys map
+     */
+    [[nodiscard]] std::map<std::string, char>::const_iterator begin() const;
+
+    /**
+     * Provides iterator to behind the end of the keys map
+     * @returns Iterator to behind the end of the keys map
+     */
+    [[nodiscard]] std::map<std::string, char>::const_iterator end() const;
+
+    /**
+     * Determines, whether the command is possible to be executed in current application state.
+     * @param[in] command Name of the command which availability should be determined
+     * @param[in] game_is_on States, whether the game is running, or it is down (so only application is running)
+     * @returns True, if the command is available in given application state, false otherwise
+     *      Note, that if the command is not found, function will return false
+     */
+    [[nodiscard]] bool command_is_available(const std::string & command, bool game_is_on) const;
+
   private:
-    /** @var Map storing characters, that represent objects appearance */
+    /** @var Map storing commands and its corresponding keys */
     std::map<std::string, char> m_keys;
+    /** @var Map storing keys and its corresponding commands */
+    std::map<char, std::string> m_commands;
+    /** @var Map storing availability of commands during run of the application
+     * First element of the pair is the command name, second a pair of two bool flags, where first indicates, whether
+     * it is allowed in the application mode, second if it is allowed in the game mode
+     */
+    std::map<std::string, std::pair<bool, bool>> m_command_availability;
 };
 

@@ -23,6 +23,11 @@ bool CDynamicObject::is_alive() const {
 }
 
 
+void CDynamicObject::change_direction(const EDirection & new_direction) {
+    m_direction = new_direction;
+}
+
+
 void CDynamicObject::set_position(const CPosition & new_position, weak_ptr<CField> new_field) {
     m_position = new_position;
 

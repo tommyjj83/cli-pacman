@@ -25,9 +25,14 @@ class CApplication {
     ~CApplication() = default;
 
     /**
-     * Takes care of operation of the application. Handles commands and the game itself.
+     * Takes care of operation of the application. Handles commands and the application itself.
      */
     void run();
+
+    /**
+     * Handles running of the game. Executes commands and controls the game
+     */
+    void run_game();
 
     /**
      * Turns the application down
@@ -39,8 +44,6 @@ class CApplication {
     std::unique_ptr<CInterface> m_interface;
     /** @var This object covers the game and its aspects. See @CGame */
     std::unique_ptr<CGame> m_game;
-    /** @var Stores all possible commands available for the player */
-    std::map<std::string, CCommand> m_commands;
     /** @var Signalizes if the application should be running */
     bool m_is_running = true;
 
@@ -50,9 +53,9 @@ class CApplication {
     void init();
 
     /**
-     * Adds a given command to the application
-     * @param[in] command Command, containing the functionality to be added
-     * @returns True, if addition was successful, false otherwise
+     * This method executes given command. It does not check, whether this command should be executed
+     * @param[in] command Name of the command to be executed
+     * @returns True, if command was found, false otherwise
      */
-    bool add_command(const CCommand & command);
+    bool execute_command(const std::string & command);
 };
