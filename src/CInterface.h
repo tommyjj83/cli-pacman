@@ -80,9 +80,9 @@ class CInterface {
     /** @var Output stream */
     std::ostream & m_os;
     /** @var Stores appearance of objects */
-    CObjectsAppearance m_appearance;
+    CObjectsAppearance m_appearance{};
     /** @var Stores keys of each command */
-    CCommandKeys m_command_keys;
+    CCommandKeys m_command_keys{};
 
   private:
     /**

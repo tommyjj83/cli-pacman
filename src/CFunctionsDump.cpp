@@ -33,8 +33,8 @@ void CFunctionsDump::quit(CApplication & application) {
 }
 
 
-void CFunctionsDump::new_game(CApplication & application) {
-    // TODO
+void CFunctionsDump::start_game(CApplication & application) {
+    application.play();
 }
 
 

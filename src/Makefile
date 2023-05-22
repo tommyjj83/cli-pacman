@@ -1,8 +1,9 @@
 CXX=g++
 LD=g++
-CXXFLAGS=-std=c++17 -Wall -pedantic
+CXXFLAGS=-std=c++17 -Wall -pedantic -g
 LIBS=
-OBJS=main.o CApplication.o CCherry.o CCoin.o CCommandKeys.o CField.o CFunctionsDump.o CGame.o CGameSettings.o CGhost.o CGoStraight.o CHuntPacman.o CInterface.o CMap.o CMove.o CObjectsAppearance.o CPacMan.o CPosition.o CReadConfiguration.o CRunAway.o CStaticObject.o CTeleport.o
+SRCS=$(wildcard *.cpp)
+OBJS=$(SRCS:.cpp=.o)
 
 all: pacman
 
@@ -10,13 +11,10 @@ pacman: $(OBJS)
 	$(LD) $(CXXFLAGS) -o $@ $^
 	
 %.o: %.cpp
-	$(CXX) $(CXFLAGS) -c -o $@ $<
+	$(CXX) $(CXXFLAGS) -c -o $@ $<
 
 clean:
 	rm -f *.o pacman ~*
-
-deps:
-	$(CXX) -MM *cpp > Makefile.d
-
--include Makefile.d
 	
+run: pacman
+	valgrind --track-origins=yes ./pacman

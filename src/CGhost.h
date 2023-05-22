@@ -16,7 +16,6 @@ class CGhost {
   public:
     CGhost(size_t lives, const CMove & normal_moving_mode, double speed)
     :   m_lives{lives},
-        m_position{},
         m_speed{speed} {
 
         m_moving_modes.emplace(EMovingMode::NORMAL, normal_moving_mode.clone());
@@ -98,17 +97,17 @@ class CGhost {
 
   private:
     /** @var Number of lives of this object */
-    size_t m_lives = 0;
+    size_t m_lives;
     /** @var Position, where is this object located */
     CPosition m_position{};
     /** @var Weak pointer to a filed where is this object located */
-    std::weak_ptr<CField> m_field;
+    std::weak_ptr<CField> m_field{};
     /** @var Direction of this object */
     EDirection m_direction = EDirection::NONE;
     /** @var Stores the speed of an object, number can be minimum of 1 */
-    double m_speed = 1;
+    double m_speed;
     /** @var Object used to determine next position */
-    std::unique_ptr<CMove> m_moving_mode;
+    std::unique_ptr<CMove> m_moving_mode{};
     /** @var Mapping of phases to mode and speed of the ghost. First in pair being moving mode, second the speed */
-    std::map<EMovingMode, std::unique_ptr<CMove>> m_moving_modes;
+    std::map<EMovingMode, std::unique_ptr<CMove>> m_moving_modes{};
 };

@@ -14,8 +14,9 @@
 class CTeleport : public CStaticObject {
   public:
     CTeleport(const CPosition & first_position, const CPosition & second_position, size_t time_left)
-    : CStaticObject(first_position, time_left),
-      m_second_position{second_position} {};
+    :   CStaticObject(time_left),
+        m_position{first_position},
+        m_second_position{second_position} {};
 
     ~CTeleport() override = default;
 
@@ -28,6 +29,8 @@ class CTeleport : public CStaticObject {
     bool pick(CPacMan & pacman) override;
 
   private:
+    /** @var Stores the position this teleport. */
+    CPosition m_position;
     /** @var Stores the second end of this teleport. */
     CPosition m_second_position;
 };

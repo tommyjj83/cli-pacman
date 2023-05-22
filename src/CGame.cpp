@@ -5,7 +5,9 @@
 
 #include <set>
 #include <stdexcept>
+#include <limits>
 #include "CGame.h"
+#include "CCoin.h"
 
 using namespace std;
 
@@ -159,9 +161,11 @@ void CGame::update_positions() {
         m_pacman->pick_item();
     }
 
-    // This position does not change, and if pacman is caught, the round ends anyway
-    CPosition pacman_position = m_pacman->get_position();
     for (const auto & ghost: m_ghosts) {
+        // Only problem would occur, if one ghost killed pacman, and second one would hunt old pacman position aka.
+        // the ghost who killed him, he would be recognized as pacman and at that point program breaks. This fixes it
+        CPosition pacman_position = m_pacman->get_position();
+
         // Determines, how many times should the object move
         number_or_moves = static_cast<int>(ghost->get_speed());
         if (rand() % 100 < (ghost->get_speed() - number_or_moves) * 100) {  // Counts decimal places
@@ -175,7 +179,7 @@ void CGame::update_positions() {
 
             if (!m_map.position_is_valid(possible_position) || possible_position == old_position) {
                 // It just stays on the same spot
-                return;
+                break;
             }
 
             // Here I know that the position is valid
@@ -186,16 +190,24 @@ void CGame::update_positions() {
                 m_map.get_field(old_position)->m_has_someone_on = false;
                 m_map.get_field(possible_position)->m_has_someone_on = true;
 
-                return;
+                continue;
             }
 
             // The collision is with pacman
             if (pacman_position == possible_position) {
+                // Here I place both ghost and pacman on the same field. That is what pacman_collision() expects
                 ghost->set_position(possible_position, m_map.get_field(possible_position));
                 m_map.get_field(old_position)->m_has_someone_on = false;
                 m_map.get_field(possible_position)->m_has_someone_on = true;
                 pacman_collision();
+
+                break;
             } else {    // The collision is with another ghost
+                shared_ptr<CGhost> second = get_ghost_with_position(possible_position);
+                if (second == nullptr) {
+                    break;
+                }
+
                 swap_positions(ghost, get_ghost_with_position(possible_position));
             }
         }
@@ -208,8 +220,8 @@ void CGame::swap_positions(const shared_ptr<CGhost> & first, const shared_ptr<CG
     const CPosition & second_position = second->get_position();
 
     // Here, since it just swaps positions, the positions should be valid
-    first->set_position(second_position, m_map.get_field(second_position));
     second->set_position(first_position, m_map.get_field(first_position));
+    first->set_position(second_position, m_map.get_field(second_position));
 }
 
 
@@ -237,13 +249,13 @@ void CGame::end_hunting() const {
 }
 
 
-std::shared_ptr<CGhost> CGame::get_ghost_with_position(const CPosition & position) const {
+shared_ptr<CGhost> CGame::get_ghost_with_position(const CPosition & position) const {
     for (auto & ghost : m_ghosts) {
         if (ghost->get_position() == position) {
             return ghost;
         }
     }
-
+    
     return nullptr;
 }
 
@@ -259,4 +271,138 @@ void CGame::pacman_collision() const {
         m_pacman->set_position(new_position, m_map.get_field(new_position));
         m_map.get_field(new_position)->m_has_someone_on = true;
     }
+}
+
+
+void CGame::set_settings(const CGameSettings & new_settings) {
+    m_settings = new_settings;
+}
+
+
+void CGame::create_game() {
+    // Create map
+    m_map = create_map(m_settings.map_width, m_settings.map_height);
+
+    // Place pacman
+    // Since there is always place for a pacman, this should never fail (see how create_map works)
+    CPosition position = m_map.get_random_valid_position();
+    m_pacman = make_shared<CPacMan>(CPacMan{3, m_settings.pacman_speed});
+    m_pacman->set_position(position, m_map.get_field(position));
+    m_map.get_field(position)->m_has_someone_on = true;
+
+    // Place coins
+    size_t number_of_coins = (m_settings.map_height * m_settings.map_width) / 100 + 2;
+    for (size_t i = 0; i < number_of_coins; i++) {
+        position = m_map.get_random_valid_position();
+
+        // If I can't add another coin, just break from the loop
+        if (position == CPosition{numeric_limits<size_t>::max(), numeric_limits<size_t>::max()}) {
+            break;
+        }
+
+        // Stay as long as you can
+        m_map.get_field(position)->add_static_object(CCoin{numeric_limits<size_t>::max()});
+        increase_number_of_coins();
+    }
+
+    // Place ghosts
+    size_t number_of_ghosts = (m_settings.map_height * m_settings.map_width) / 100 + 1;
+    for (size_t num = 0; num < number_of_ghosts; num++) {
+        position = m_map.get_random_valid_position();
+
+        // If I can't add another ghost, just break from the loop
+        if (position == CPosition{numeric_limits<size_t>::max(), numeric_limits<size_t>::max()}) {
+            break;
+        }
+
+        m_ghosts.emplace_back(make_shared<CGhost>(CGhost{1, *CMove::choose_random_moving_mode(),
+                                                         m_settings.ghost_speed}));
+        (*(m_ghosts.end() - 1))->set_position(position, m_map.get_field(position));
+        m_map.get_field(position)->m_has_someone_on = true;
+    }
+}
+
+
+CMap CGame::create_map(size_t number_of_rows, size_t number_of_columns) {
+    if (number_of_rows <= 5) {
+        number_of_rows = 6;
+    }
+
+    if (number_of_columns <= 5) {
+        number_of_columns = 6;
+    }
+
+    CMap map{number_of_rows, number_of_columns};  // All walls right now
+    size_t number_of_walls = number_of_columns / 5;   // Number of walls in each row
+
+    clear_map(map);
+
+    // For each row, select randomly number_of_walls walls, so none touch (and the map is fully accessible
+    for (size_t row = 1; row < number_of_rows - 1; row++) {
+        size_t counter = 0;
+        while (counter < number_of_walls) {
+            size_t possible_wall = (rand() % (number_of_columns - 2)) + 1;
+
+            if (!map.get_field(CPosition{row, possible_wall})->is_accessible()) {    // If it was already picked
+                continue;
+            }
+
+            if (row == 1) {     // There is nothing to check, it's first row
+                counter++;
+                continue;
+            }
+
+            if (touches_wall_above(map, CPosition{row, possible_wall})) {  // There is a risk of creating a blockade
+                continue;
+            }
+
+            // All conditions met
+            map.get_field(CPosition{row, possible_wall})->set_accessibility(false);
+
+            counter++;
+        }
+    }
+
+    return map;
+}
+
+
+void CGame::clear_map(CMap & map) {
+    CPosition map_size = map.get_map_size();
+
+    for (size_t i = 1; i < map_size.m_x - 1; i++) {
+        for (size_t j = 1; j < map_size.m_y - 1; j++) {
+            map.get_field(CPosition{i, j})->set_accessibility(true);
+        }
+    }
+}
+
+
+bool CGame::touches_wall_above(const CMap & map, const CPosition & position) {
+    if (position.m_y > 1) {
+        if (!map.get_field(CPosition{position.m_x - 1, position.m_y - 1})->is_accessible()) {
+            return true;
+        }
+    }
+
+    if (!map.get_field(CPosition{position.m_x - 1, position.m_y})->is_accessible()) {
+        return true;
+    }
+
+    if (position.m_y < map.get_map_size().m_y - 2) {
+        if (!map.get_field(CPosition{position.m_x - 1, position.m_y + 1})->is_accessible()) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+void CGame::increase_number_of_coins() {
+    m_number_of_coins++;
+}
+
+bool CGame::there_is_a_coin() const {
+    return m_number_of_coins > 0;
 }

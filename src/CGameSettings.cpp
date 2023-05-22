@@ -3,8 +3,6 @@
  * @date 5/19/23
  */
 
-#pragma once
-
 #include "CGameSettings.h"
 
 void CGameSettings::initialize_default() {
@@ -14,4 +12,6 @@ void CGameSettings::initialize_default() {
     hunting_pacman_speed = 2;
     hunting_time = 5;
     objects_ttl = 5;
+    map_width = 20;
+    map_height = 20;
 }

@@ -16,7 +16,7 @@ void CCommandKeys::initialize_default() {
     m_keys.emplace("GO_UP", 'w');
     m_keys.emplace("GO_DOWN", 's');
     m_keys.emplace("QUIT", 'q');
-    m_keys.emplace("NEW_GAME", 'n');
+    m_keys.emplace("START_GAME", 'n');
     m_keys.emplace("HELP", 'h');
     m_keys.emplace("PRINT_APPEARANCES", 'p');
     m_keys.emplace("PRINT_COMMANDS", 'c');
@@ -28,7 +28,7 @@ void CCommandKeys::initialize_default() {
     m_commands.emplace('w', "GO_UP");
     m_commands.emplace('s', "GO_DOWN");
     m_commands.emplace('q', "QUIT");
-    m_commands.emplace('n', "NEW_GAME");
+    m_commands.emplace('n', "START_GAME");
     m_commands.emplace('h', "HELP");
     m_commands.emplace('p', "PRINT_APPEARANCES");
     m_commands.emplace('c', "PRINT_COMMANDS");
@@ -39,7 +39,7 @@ void CCommandKeys::initialize_default() {
     m_command_availability.emplace("GO_UP", make_pair(false, true));
     m_command_availability.emplace("GO_DOWN", make_pair(false, true));
     m_command_availability.emplace("QUIT", make_pair(true, true));
-    m_command_availability.emplace("NEW_GAME", make_pair(true, false));
+    m_command_availability.emplace("START_GAME", make_pair(true, false));
     m_command_availability.emplace("HELP", make_pair(true, true));
     m_command_availability.emplace("PRINT_APPEARANCES", make_pair(true, true));
     m_command_availability.emplace("PRINT_COMMANDS", make_pair(true, true));

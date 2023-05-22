@@ -118,10 +118,4 @@ class CReadConfiguration {
      * @returns Pair, where the first element is the object, and second is its appearance
      */
     [[nodiscard]] static std::pair<std::string, char> parse_line(const std::string & line);
-
-    /**
-     * Chooses a random moving mode
-     * @returns Shared pointer to randomly chosen moving mode
-     */
-    static std::shared_ptr<CMove> choose_random_moving_mode() ;
 };

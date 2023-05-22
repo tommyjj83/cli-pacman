@@ -12,6 +12,11 @@
 
 using namespace std;
 
+void CMap::set_map(const std::vector<std::vector<std::shared_ptr<CField>>> & new_map) {
+    m_fields = new_map;
+}
+
+
 shared_ptr<CField> CMap::get_field(const CPosition & position) const {
     // Here I assume, that each row has the same size(), and that size_t is unsigned, so not possible to be < 0
     if (position.m_x >= m_fields.size() || position.m_y >= m_fields[0].size()) {

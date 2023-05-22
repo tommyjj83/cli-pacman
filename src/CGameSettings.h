@@ -6,16 +6,34 @@
 #pragma once
 
 #include <cstdlib>
+#include <algorithm>
 
 class CGameSettings {
   public:
-    CGameSettings() {
-        initialize_default();
-    };
+    CGameSettings()
+    :   ghost_speed{1.5},
+        vulnerable_ghost_speed{1},
+        pacman_speed{1},
+        hunting_pacman_speed{2},
+        hunting_time{5},
+        objects_ttl{5},
+        map_width{20},
+        map_height{20} {}
 
     CGameSettings(const CGameSettings & other) = default;
 
-    CGameSettings & operator= (CGameSettings other) = delete;
+    CGameSettings & operator= (CGameSettings other) {
+        std::swap(ghost_speed, other.ghost_speed);
+        std::swap(vulnerable_ghost_speed, other.vulnerable_ghost_speed);
+        std::swap(pacman_speed, other.pacman_speed);
+        std::swap(hunting_pacman_speed, other.hunting_pacman_speed);
+        std::swap(hunting_time, other.hunting_time);
+        std::swap(objects_ttl, other.objects_ttl);
+        std::swap(map_width, other.map_width);
+        std::swap(map_height, other.map_height);
+
+        return *this;
+    }
 
     ~CGameSettings() = default;
 
@@ -24,10 +42,12 @@ class CGameSettings {
      */
     void initialize_default();
 
-    double ghost_speed{};
-    double vulnerable_ghost_speed{};
-    double pacman_speed{};
-    double hunting_pacman_speed{};
-    size_t hunting_time{};
-    size_t objects_ttl{};
+    double ghost_speed;
+    double vulnerable_ghost_speed;
+    double pacman_speed;
+    double hunting_pacman_speed;
+    size_t hunting_time;
+    size_t objects_ttl;
+    size_t map_width;
+    size_t map_height;
 };

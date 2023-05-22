@@ -14,11 +14,19 @@
  */
 class CField {
   public:
-    CField() = default;
+    CField()
+    :   m_has_someone_on{false},
+        m_is_accessible{false} {};
 
     CField(const CField & other) {
-        m_static_object = other.m_static_object->clone();
+        if (other.m_static_object != nullptr) {
+            m_static_object = other.m_static_object->clone();
+        } else {
+            m_static_object = nullptr;
+        }
+
         m_is_accessible = other.m_is_accessible;
+        m_has_someone_on = other.m_has_someone_on;
     }
 
     CField & operator= (const CField & other) = delete;
@@ -73,11 +81,11 @@ class CField {
     void set_accessibility(bool accessible);
 
     /** @var Flag representing whether ghost or pacman are on this field */
-    bool m_has_someone_on = false;
+    bool m_has_someone_on;
 
   private:
     /** @var Static object lying on this field */
     std::unique_ptr<CStaticObject> m_static_object;
     /** @var Flag representing whether the field is accessible (if its wall or not) */
-    bool m_is_accessible = false;
+    bool m_is_accessible;
 };

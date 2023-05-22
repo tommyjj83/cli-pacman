@@ -12,9 +12,6 @@
 #include "CTeleport.h"
 #include "CReadConfiguration.h"
 #include "CGoStraight.h"
-#include "CHuntPacman.h"
-
-#define NUM_OF_MOVING_MODES 3
 
 using namespace std;
 
@@ -144,6 +141,18 @@ CGameSettings CReadConfiguration::load_settings(const CInterface & interface) {
                 continue;
             }
             new_settings.objects_ttl = value;
+        } else if (to_set == "MAP_WIDTH") {
+            if (value < 10 || value > 80) {
+                interface.print_message("Map width has to be between 10 and 80.");
+                continue;
+            }
+            new_settings.map_width = value;
+        } else if (to_set == "MAP_HEIGHT") {
+            if (value < 10 || value > 80) {
+                interface.print_message("Map height has to be between 10 and 80.");
+                continue;
+            }
+            new_settings.map_height = value;
         } else {
             interface.print_message("Settings not found");
         }
@@ -279,16 +288,18 @@ shared_ptr<CField> CReadConfiguration::create_field(const string & object, size_
 
 
     if (object == "CHERRY") {
-        new_field->add_static_object(CCherry{CPosition{x, y}, settings.objects_ttl});
+        new_field->add_static_object(CCherry{settings.objects_ttl});
 
     } else if (object == "COIN") {
-        new_field->add_static_object(CCoin{CPosition{x, y}, settings.objects_ttl});
+        // Coin needs to stay as long as possible
+        new_field->add_static_object(CCoin{numeric_limits<size_t>::max()});
+        new_game.increase_number_of_coins();
 
     } else if (object == "EMPTY_FIELD") {
         // Do nothing
 
     } else if (object == "GHOST" || object == "VULNERABLE_GHOST"){
-        shared_ptr<CMove> move = choose_random_moving_mode();
+        shared_ptr<CMove> move = CMove::choose_random_moving_mode();
         CGhost new_object{1, *move, settings.ghost_speed};
         new_object.set_position(CPosition{x, y}, new_field);
         new_field->m_has_someone_on = true;
@@ -394,20 +405,11 @@ CGame CReadConfiguration::create_game(const CObjectsAppearance & appearance,
         }
     }
 
+    if (!new_game.there_is_a_coin()) {
+        throw logic_error("There is no coin on the map!");
+    }
+
+    new_game.set_settings(settings);
+
     return new_game;
 }
-
-
-shared_ptr<CMove> CReadConfiguration::choose_random_moving_mode() {
-    int random = rand() % (NUM_OF_MOVING_MODES - 1);  // One of them is RUN_AWAY which is not wanted
-
-    switch (random) {
-        case 0:
-            return make_shared<CGoStraight>(CGoStraight{});
-        case 1:
-            return make_shared<CHuntPacman>(CHuntPacman{});
-        default:    // If there would, somehow, be different number, just hunt pacman
-            return make_shared<CHuntPacman>(CHuntPacman{});
-    }
-}
-

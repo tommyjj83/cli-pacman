@@ -12,8 +12,8 @@
  */
 class CCherry : public CStaticObject {
   public:
-    CCherry(const CPosition & position, size_t time_left)
-    :   CStaticObject{position, time_left} {}
+    explicit CCherry(size_t time_left)
+    :   CStaticObject{time_left} {}
 
     ~CCherry() override = default;
 

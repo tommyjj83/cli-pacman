@@ -18,16 +18,19 @@
  */
 class CGame {
   public:
-    CGame()
-    : m_ghosts{},
-      m_pacman{},
-      m_map{} {};
+    CGame() = default;
 
     CGame(const CGame & other) = default;
 
     CGame & operator= (const CGame & other) = delete;
 
     ~CGame() = default;
+
+    /**
+     * Creates a new game. Builds a map, places ghosts and pacman on the map.
+     *      If size of the map would be too small or too big, it reduces its size to minimum or maximum
+     */
+    void create_game();
 
     /**
      * Prints out the game state
@@ -59,6 +62,25 @@ class CGame {
      */
     void update();
 
+    /**
+     * Settings setter if new settings are necessary
+     * @param[in] new_settings New settings to be set
+     */
+    void set_settings(const CGameSettings & new_settings);
+
+    /**
+     * Increases number of coins on the map by one
+     */
+    void increase_number_of_coins();
+
+    /**
+     * Method to determine, if there is a coin on the map.
+     *      WARNING: m_number_of_coins does not change when a coin is picked, only says, how many of them were there
+     *      when the game started! Do no use to check for end of the game!
+     * @returns True, if m_number_of_coins > 0, false otherwise
+     */
+    [[nodiscard]] bool there_is_a_coin() const;
+
     /** @var Pointer to the main character */
     std::shared_ptr<CPacMan> m_pacman;
 
@@ -66,9 +88,13 @@ class CGame {
     /** @var A map on which the game is happening */
     CMap m_map;
     /** @var A vector storing CDynamicObjects that are currently present in the game */
-    std::vector<std::shared_ptr<CGhost>> m_ghosts;
+    std::vector<std::shared_ptr<CGhost>> m_ghosts{};
     /** @var A settings of a game */
     CGameSettings m_settings;
+    /** @var Number of coins on the map at the beginning of the game*/
+    size_t m_number_of_coins = 0;
+    /** @var Number of points, when the game should end, because all coins were picked */
+    size_t point_target = 0;
 
     /**
      * Function deletes inactive objects from m_ghosts. This function won't do anything with pacman
@@ -115,4 +141,29 @@ class CGame {
      *      are on the same field
      */
     void pacman_collision() const;
+
+    /**
+     * Creates a map of given size
+     *      If size of the map would be too small or too big, it reduces its size to minimum or maximum
+     * @param[in] width Width of the map
+     * @param[in] height Height of the map
+     * @returns New map created
+     */
+    [[nodiscard]] static CMap create_map(size_t width, size_t height);
+
+    /**
+     * Clears inner part of the map, eg. all fields inside the map will be accessible
+     * @param[out] map Map, which inner part should be cleared
+     */
+    static void clear_map(CMap & map);
+
+    /**
+     * Determines, whether the position given touches any wall in the row above, by whole side or even by corner.
+     *      Assumes, that map is surrounded by walls and these walls are NOT considered
+     * @param[in] map CMap object in which this should be determined
+     * @param[in] position Position which should be checked.
+     *      It's expected, that the value is inside the inner part of the map
+     * @returns True, if wall on position_in_row touches a wall above, false otherwise
+     */
+    static bool touches_wall_above(const CMap & map, const CPosition & position);
 };

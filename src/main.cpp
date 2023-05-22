@@ -1,6 +1,26 @@
-#include <iostream>
+#include "CApplication.h"
+#include "CInterface.h"
+
+using namespace std;
 
 int main() {
-    std::cout << "Hello, World!" << std::endl;
+    srand(time(nullptr));   // Creates a seed for all random operations in the application
+
+    try {   // Run the application
+        shared_ptr<CInterface> interface = make_shared<CInterface>(CInterface{cin, cout});
+
+        CApplication application{*interface};
+
+        application.run();
+
+        cout << "Někdy naschledanou :)" << endl;
+
+    } catch (const exception & e) {
+        cerr << "Unexpected error occurred: " << endl;
+        cerr << e.what() << endl;
+
+        return 1;
+    }
+
     return 0;
 }

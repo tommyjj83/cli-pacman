@@ -10,12 +10,21 @@
 using namespace std;
 
 void CApplication::run() {
+    m_game->create_game();
+
+    m_interface->print_message("Vítejte ve hře Pacman.\nZadejte příkazy, případně 'h' pro nápovědu:");
+
     while (m_is_running) {
-        std::vector<string> user_commands = m_interface->get_commands(true);
+        std::vector<string> user_commands = m_interface->get_commands(false);
 
         // Here the commands should be valid and existing, which is checked by get_commands() function
         for (const string & command : user_commands) {
             execute_command(command);
+        }
+
+        if (m_game_should_start) {
+            run_game();
+            m_game_should_start = false;
         }
     }
 }
@@ -50,7 +59,9 @@ void CApplication::shut_down() {
 }
 
 
-void CApplication::init() {}
+void CApplication::play() {
+    m_game_should_start = true;
+}
 
 
 bool CApplication::execute_command(const string & command) {
@@ -64,8 +75,8 @@ bool CApplication::execute_command(const string & command) {
         CFunctionsDump::go_down(*m_game);
     } else if (command == "QUIT") {
         CFunctionsDump::quit(*this);
-    } else if (command == "NEW_GAME") {
-        CFunctionsDump::new_game(*this);
+    } else if (command == "START_GAME") {
+        CFunctionsDump::start_game(*this);
     } else if (command == "HELP") {
         CFunctionsDump::help(*m_interface);
     } else if (command == "PRINT_APPEARANCES") {

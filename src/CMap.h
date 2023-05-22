@@ -20,15 +20,21 @@ class CMap {
 
     /**
      * Constructor pre-initializes a map of given dimensions
-     * @param[in] height Height of the map
-     * @param[in] width Width of the map
+     * @param[in] rows Number of rows
+     * @param[in] columns Number of columns
      */
-    CMap(size_t height, size_t width)
+    CMap(size_t rows, size_t columns)
     :   m_fields{} {
-        m_fields.resize(height);
+        m_fields.resize(rows);
 
         for (auto & row : m_fields) {
-            row.resize(width);
+            row.resize(columns);
+        }
+
+        for (auto & row : m_fields) {
+            for (auto & column : row) {
+                column = std::make_shared<CField>(CField{});
+            }
         }
     }
 
@@ -54,13 +60,10 @@ class CMap {
     ~CMap() = default;
 
     /**
-     * Method used to build the map according to given parameters
-     * @param[in] width Width of the new map
-     * @param[in] height Height of the new map
-     * @param[in] number_of_walls Number of walls. Surrounding walls should not be contained it the number
-     * @returns Returns true, if build was successful, false otherwise
+     * Sets map
+     * @param[in] new_map New map to be set
      */
-    bool build_map(size_t width, size_t height, size_t number_of_walls);
+    void set_map(const std::vector<std::vector<std::shared_ptr<CField>>> & new_map);
 
     /**
      * Checks if given position is accessible (is on the map and field on the given position is not a wall)
@@ -88,8 +91,8 @@ class CMap {
 
     /**
      * Chooses a random valid position on the map of the object given.
-     * @returns Random valid (accessible and not occupied) position on the map, or CPosition{LLONG_MAX, LLONG_MAX} if
-     *      no such position exists
+     * @returns Random valid (accessible and not occupied) position on the map, or
+     *      CPosition{numeric_limits<size_t>::max(), numeric_limits<size_t>::max()} if no such position exists
      */
     [[nodiscard]] CPosition get_random_valid_position() const;
 

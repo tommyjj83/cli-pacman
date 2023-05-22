@@ -25,7 +25,6 @@ class CPacMan {
   public:
     CPacMan(size_t lives, double speed)
     :   m_lives{lives},
-        m_position{},
         m_speed{speed} {};
 
     CPacMan(const CPacMan & other) = default;
@@ -115,15 +114,15 @@ class CPacMan {
 
   private:
     /** @var Number of lives of this object */
-    size_t m_lives = 0;
+    size_t m_lives;
     /** @var Position, where is this object located */
-    CPosition m_position;
+    CPosition m_position{};
     /** @var Weak pointer to a filed where is this object located */
-    std::weak_ptr<CField> m_field;
+    std::weak_ptr<CField> m_field{};
     /** @var Direction of this object */
     EDirection m_direction = EDirection::NONE;
     /** @var Score of Pacman */
     size_t m_score = 0;
     /** @var Stores the speed of an object, number can be minimum of 1 */
-    double m_speed = 1;
+    double m_speed;
 };

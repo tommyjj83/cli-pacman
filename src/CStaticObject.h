@@ -15,9 +15,8 @@
  */
 class CStaticObject {
   public:
-    CStaticObject(const CPosition & position, size_t time_left)
-    :   m_position{position},
-        m_time_left{time_left} {};
+    explicit CStaticObject(size_t time_left)
+    :   m_time_left{time_left} {};
 
     CStaticObject(const CStaticObject & other) = default;
 
@@ -58,6 +57,4 @@ class CStaticObject {
   protected:
     /** @var Time it has left until it will disappear from the map */
     size_t m_time_left;
-    /** @var Where does it appear on the map. Stores its position */
-    CPosition m_position;
 };

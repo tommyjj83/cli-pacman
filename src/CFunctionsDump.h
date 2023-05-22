@@ -23,7 +23,7 @@ class CFunctionsDump {
 
     static void quit(CApplication & application);
 
-    static void new_game(CApplication & application);
+    static void start_game(CApplication & application);
 
     static void help(const CInterface & interface);
 

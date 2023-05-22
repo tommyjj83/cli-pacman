@@ -12,8 +12,8 @@
  */
 class CCoin : public CStaticObject {
   public:
-    CCoin(const CPosition & position, size_t time_left)
-            :   CStaticObject{position, time_left} {}
+    explicit CCoin(size_t time_left)
+    :   CStaticObject{time_left} {}
 
     ~CCoin() override = default;
 

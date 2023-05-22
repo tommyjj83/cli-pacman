@@ -35,6 +35,13 @@ class CMove {
     [[nodiscard]] virtual CPosition move(const CPosition & current_position, const EDirection & current_direction,
                            const CPosition & pacman_position, const CMap & map) const = 0;
 
+
+    /**
+     * Chooses a random moving mode
+     * @returns Shared pointer to randomly chosen moving mode
+     */
+    static std::shared_ptr<CMove> choose_random_moving_mode();
+
   protected:
     /**
      * Determines possible directions, in which can the object continue moving
