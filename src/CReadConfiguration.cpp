@@ -393,6 +393,8 @@ CGame CReadConfiguration::create_game(const CObjectsAppearance & appearance,
             new_map.set_field(CPosition{x, y}, new_field);
         }
     }
+
+    return new_game;
 }
 
 
@@ -404,7 +406,7 @@ shared_ptr<CMove> CReadConfiguration::choose_random_moving_mode() {
             return make_shared<CGoStraight>(CGoStraight{});
         case 1:
             return make_shared<CHuntPacman>(CHuntPacman{});
-        default:
+        default:    // If there would, somehow, be different number, just hunt pacman
             return make_shared<CHuntPacman>(CHuntPacman{});
     }
 }

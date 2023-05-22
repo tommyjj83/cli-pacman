@@ -6,6 +6,7 @@
 #include <ostream>
 #include <memory>
 #include "CPacMan.h"
+#include "CField.h"
 
 using namespace std;
 

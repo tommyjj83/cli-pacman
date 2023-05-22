@@ -5,6 +5,7 @@
 
 #include <queue>
 #include <set>
+#include <stdexcept>
 #include "CHuntPacman.h"
 
 using namespace std;

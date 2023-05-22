@@ -47,6 +47,8 @@ class CMap {
 
     CMap & operator= (CMap other) {
         std::swap(m_fields, other.m_fields);
+
+        return *this;
     };
 
     ~CMap() = default;

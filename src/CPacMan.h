@@ -6,8 +6,16 @@
 #pragma once
 
 #include <set>
-#include "CStaticObject.h"
-#include "CMap.h"
+//#include "CStaticObject.h"
+//#include "CMap.h"
+//#include "CField.h"
+#include "CObjectsAppearance.h"
+#include "EDirection.h"
+#include "CPosition.h"
+
+class CMap;
+class CField;
+class CStaticObject;
 
 
 /**

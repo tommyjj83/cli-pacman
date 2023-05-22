@@ -23,7 +23,7 @@ class CGame {
       m_pacman{},
       m_map{} {};
 
-    CGame(const CGame & other) = delete;
+    CGame(const CGame & other) = default;
 
     CGame & operator= (const CGame & other) = delete;
 

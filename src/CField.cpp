@@ -18,6 +18,8 @@ bool CField::print(std::ostream & os, const CObjectsAppearance & appearance) con
     } else {    // Empty field
         os << appearance.get_appearance("EMPTY_FIELD");
     }
+
+    return true;
 }
 
 

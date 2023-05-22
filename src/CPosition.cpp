@@ -3,6 +3,7 @@
  * @date 5/1/23
  */
 
+#include <tuple>
 #include "CPosition.h"
 
 using namespace std;

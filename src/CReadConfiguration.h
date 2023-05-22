@@ -9,6 +9,7 @@
 #include <string>
 #include "CInterface.h"
 #include "CObjectsAppearance.h"
+#include "CGame.h"
 
 /**
  * This class takes care of loading the configuration files

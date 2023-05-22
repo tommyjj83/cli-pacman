@@ -8,8 +8,9 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "CGame.h"
 #include "CCommandKeys.h"
+#include "CGameSettings.h"
+#include "CObjectsAppearance.h"
 
 /**
  * This class takes care of communication with user. Handles IO actions.
