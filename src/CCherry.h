@@ -12,7 +12,7 @@
  */
 class CCherry : public CStaticObject {
   public:
-    explicit CCherry(size_t time_left)
+    explicit CCherry(int time_left)
     :   CStaticObject{time_left} {}
 
     ~CCherry() override = default;

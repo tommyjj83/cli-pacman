@@ -14,7 +14,7 @@
  */
 class CGhost {
   public:
-    CGhost(size_t lives, const CMove & normal_moving_mode, double speed)
+    CGhost(int lives, const CMove & normal_moving_mode, int speed)
     :   m_lives{lives},
         m_speed{speed} {
 
@@ -46,19 +46,19 @@ class CGhost {
      * @param[in] moving_mode Moving mode in which the ghost should be
      * @param[in] speed Speed of the ghost
      */
-    void activate_moving_mode(const EMovingMode & moving_mode, double speed);
+    void activate_moving_mode(const EMovingMode & moving_mode, int speed);
 
     /**
      * Speed setter
      * @param[in] new_speed New speed to be set
      */
-    void set_speed(double new_speed);
+    void set_speed(int new_speed);
 
     /**
      * Speed getter
      * @returns Speed of the object
      */
-    [[nodiscard]] double get_speed() const;
+    [[nodiscard]] int get_speed() const;
 
     /**
      * Sets new position of the object.
@@ -94,13 +94,13 @@ class CGhost {
 
   private:
     /** @var Number of lives of this object */
-    size_t m_lives;
+    int m_lives = 1;
     /** @var Position, where is this object located */
     CPosition m_position{};
     /** @var Direction of this object */
     EDirection m_direction = EDirection::NONE;
-    /** @var Stores the speed of an object, number can be minimum of 1 */
-    double m_speed;
+    /** @var Stores the speed of an object, number can be minimum of 100 */
+    int m_speed;
     /** @var Object used to determine next position */
     std::unique_ptr<CMove> m_moving_mode{};
     /** @var Mapping of phases to mode and speed of the ghost. First in pair being moving mode, second the speed */

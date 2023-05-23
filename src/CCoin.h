@@ -12,7 +12,7 @@
  */
 class CCoin : public CStaticObject {
   public:
-    explicit CCoin(size_t time_left)
+    explicit CCoin(int time_left)
     :   CStaticObject{time_left} {}
 
     ~CCoin() override = default;

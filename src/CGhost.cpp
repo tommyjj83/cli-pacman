@@ -35,7 +35,7 @@ void CGhost::print(std::ostream & os, const CObjectsAppearance & appearance) con
 }
 
 
-void CGhost::activate_moving_mode(const EMovingMode & moving_mode, double speed) {
+void CGhost::activate_moving_mode(const EMovingMode & moving_mode, int speed) {
     m_moving_mode = m_moving_modes.find(moving_mode)->second->clone();
     m_speed = speed;
 
@@ -54,12 +54,12 @@ void CGhost::activate_moving_mode(const EMovingMode & moving_mode, double speed)
 }
 
 
-void CGhost::set_speed(double new_speed) {
+void CGhost::set_speed(int new_speed) {
     m_speed = new_speed;
 }
 
 
-double CGhost::get_speed() const {
+int CGhost::get_speed() const {
     return m_speed;
 }
 

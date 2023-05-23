@@ -98,9 +98,11 @@ class CReadConfiguration {
      * @param[in] string_map Vector of strings, where each string represents one row of the map
      * @param[out] map Map, into which the teleports will be inserted
      * @param[in] teleport_appearance Appearance of teleport
+     * @param[in] settings Current settings to be used
      * @returns Returns true, if even(correct) number of teleports was on a map, false otherwise
      */
-    static bool handle_teleports(const std::vector<std::string> & string_map, CMap & map, char teleport_appearance);
+    static bool handle_teleports(const std::vector<std::string> & string_map, CMap & map, char teleport_appearance,
+                                 const CGameSettings & settings);
 
     /**
      * Creates a game according to the map provided.

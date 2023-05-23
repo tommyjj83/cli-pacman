@@ -13,14 +13,15 @@
 class CGameSettings {
   public:
     CGameSettings()
-    :   ghost_speed{1.2},
-        vulnerable_ghost_speed{1},
-        pacman_speed{1.1},
-        hunting_pacman_speed{2},
-        hunting_time{5},
-        objects_ttl{5},
+    :   ghost_speed{120},
+        vulnerable_ghost_speed{100},
+        pacman_speed{110},
+        hunting_pacman_speed{200},
+        hunting_time{15},
+        objects_ttl{15},
         map_width{20},
-        map_height{20} {}
+        map_height{20},
+        bonus_chance{20} {}
 
     CGameSettings(const CGameSettings & other) = default;
 
@@ -33,6 +34,7 @@ class CGameSettings {
         std::swap(objects_ttl, other.objects_ttl);
         std::swap(map_width, other.map_width);
         std::swap(map_height, other.map_height);
+        std::swap(bonus_chance, other.bonus_chance);
 
         return *this;
     }
@@ -51,14 +53,15 @@ class CGameSettings {
      * @param[in] new_value New value to be set
      * @returns True, if change was successful, false otherwise
      */
-    bool change_value(const std::string & to_change, double new_value);
+    bool change_value(const std::string & to_change, int new_value);
 
-    double ghost_speed;
-    double vulnerable_ghost_speed;
-    double pacman_speed;
-    double hunting_pacman_speed;
-    size_t hunting_time;
-    size_t objects_ttl;
-    size_t map_width;
-    size_t map_height;
+    int ghost_speed;
+    int vulnerable_ghost_speed;
+    int pacman_speed;
+    int hunting_pacman_speed;
+    int hunting_time;
+    int objects_ttl;
+    int map_width;
+    int map_height;
+    int bonus_chance;
 };

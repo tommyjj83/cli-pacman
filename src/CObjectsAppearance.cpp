@@ -19,6 +19,8 @@ void CObjectsAppearance::initialize_default() {
     m_appearances.emplace("PACMAN", '<');
     m_appearances.emplace("VULNERABLE_GHOST", '&');
     m_appearances.emplace("WALL", '#');
+    m_appearances.emplace("GUN", '!');
+    m_appearances.emplace("TELEPORT", 'O');
 
     m_objects.clear();
 
@@ -29,6 +31,8 @@ void CObjectsAppearance::initialize_default() {
     m_objects.emplace('<', "PACMAN");
     m_objects.emplace('&', "VULNERABLE_GHOST");
     m_objects.emplace('#', "WALL");
+    m_objects.emplace('!', "GUN");
+    m_objects.emplace('O', "TELEPORT");
 }
 
 

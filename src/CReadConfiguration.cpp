@@ -8,6 +8,7 @@
 #include "CCherry.h"
 #include "CCoin.h"
 #include "CGhost.h"
+#include "CGun.h"
 #include "CPacMan.h"
 #include "CTeleport.h"
 #include "CReadConfiguration.h"
@@ -87,7 +88,7 @@ CGameSettings CReadConfiguration::load_settings(const CInterface & interface) {
 
     CGameSettings new_settings;
     string line, to_set, left_over;
-    double value;
+    int value;
 
     while (!input_file.eof()) {
         getline(input_file, line);
@@ -254,19 +255,22 @@ shared_ptr<CField> CReadConfiguration::create_field(const string & object, size_
 
     } else if (object == "COIN") {
         // Coin needs to stay as long as possible
-        new_field->add_static_object(CCoin{numeric_limits<size_t>::max()});
+        new_field->add_static_object(CCoin{numeric_limits<int>::max()});
         new_game.increase_number_of_coins();
 
     } else if (object == "EMPTY_FIELD") {
         // Do nothing
 
-    } else if (object == "GHOST" || object == "VULNERABLE_GHOST"){
+    } else if (object == "GHOST" || object == "VULNERABLE_GHOST") {
         shared_ptr<CMove> move = CMove::choose_random_moving_mode();
         CGhost new_object{1, *move, settings.ghost_speed};
         new_object.set_position(CPosition{x, y});
         new_field->m_has_someone_on = true;
 
         new_game.add_ghost(make_shared<CGhost>(new_object));
+
+    } else if (object == "GUN") {
+        new_field->add_static_object(CGun{settings.objects_ttl});
 
     } else if (object == "PACMAN") {
         if (new_game.m_pacman != nullptr) {
@@ -288,7 +292,7 @@ shared_ptr<CField> CReadConfiguration::create_field(const string & object, size_
 
 
 bool CReadConfiguration::handle_teleports(const std::vector<std::string> & string_map, CMap & map,
-                                          char teleport_appearance) {
+                                          char teleport_appearance, const CGameSettings & settings) {
     bool was_first = false;
     CPosition position_of_first{};
     CField new_field{};
@@ -309,10 +313,10 @@ bool CReadConfiguration::handle_teleports(const std::vector<std::string> & strin
             }
 
             // I have two teleports to join, so new fields are created
-            new_field.add_static_object(CTeleport{position_of_first, CPosition{x, y}, 5});
+            new_field.add_static_object(CTeleport{CPosition{x, y}, settings.objects_ttl});
             map.set_field(position_of_first, make_shared<CField>(new_field));
-            // This basically changes the static object to a new one (other side of the teleport
-            new_field.add_static_object(CTeleport{CPosition{x, y}, position_of_first, 5});
+            // This basically changes the static object to a new one (other side of the teleport)
+            new_field.add_static_object(CTeleport{position_of_first, settings.objects_ttl});
             map.set_field(CPosition{x, y}, make_shared<CField>(new_field));
 
             was_first = false;
@@ -341,8 +345,8 @@ shared_ptr<CGame> CReadConfiguration::create_game(const CObjectsAppearance & app
     shared_ptr<CGame> new_game = make_shared<CGame>(CGame{});
 
     // Handles teleports separately. It is because they need to be pared, unlike other objects
-    if (handle_teleports(map, new_map, teleport_appearance) == false) {
-        throw logic_error("Invalid number of teleports. Number of teleports needs to be even.");
+    if (handle_teleports(map, new_map, teleport_appearance, settings) == false) {
+        throw logic_error("Invalid number of teleports. Number of teleports has to be even.");
     }
 
     for (size_t x = 0; x < map.size(); x++) {

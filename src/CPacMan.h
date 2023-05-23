@@ -23,7 +23,7 @@ class CStaticObject;
  */
 class CPacMan {
   public:
-    CPacMan(size_t lives, double speed)
+    CPacMan(int lives, int speed)
     :   m_lives{lives},
         m_speed{speed} {};
 
@@ -64,13 +64,13 @@ class CPacMan {
      * Speed setter
      * @param[in] new_speed New speed to be set
      */
-    void set_speed(double new_speed);
+    void set_speed(int new_speed);
 
     /**
      * Speed getter
      * @returns Speed of the object
      */
-    [[nodiscard]] double get_speed() const;
+    [[nodiscard]] int get_speed() const;
 
     /**
      * Sets new position of the object. This method can be called without @new_field but be cautious, since this will
@@ -114,13 +114,13 @@ class CPacMan {
 
   private:
     /** @var Number of lives of this object */
-    size_t m_lives;
+    int m_lives;
     /** @var Position, where is this object located */
     CPosition m_position{};
     /** @var Direction of this object */
     EDirection m_direction = EDirection::NONE;
     /** @var Score of Pacman */
     size_t m_score = 0;
-    /** @var Stores the speed of an object, number can be minimum of 1 */
-    double m_speed;
+    /** @var Stores the speed of an object, number can be minimum of 100 */
+    int m_speed;
 };

@@ -40,12 +40,12 @@ size_t CPacMan::get_score() const {
 }
 
 
-void CPacMan::set_speed(double new_speed) {
+void CPacMan::set_speed(int new_speed) {
     m_speed = new_speed;
 }
 
 
-double CPacMan::get_speed() const {
+int CPacMan::get_speed() const {
     return m_speed;
 }
 

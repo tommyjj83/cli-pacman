@@ -89,8 +89,6 @@ class CGame {
     /** @var Pointer to the main character */
     std::shared_ptr<CPacMan> m_pacman;
 
-    /** @var Number of coins on the map at the beginning of the game*/
-    size_t m_number_of_coins = 0;
   private:
     /** @var A map on which the game is happening */
     CMap m_map;
@@ -98,6 +96,8 @@ class CGame {
     std::vector<std::shared_ptr<CGhost>> m_ghosts{};
     /** @var A settings of a game */
     CGameSettings m_settings;
+    /** @var Number of coins on the map at the beginning of the game*/
+    size_t m_number_of_coins = 0;
 
     /**
      * Function deletes inactive objects from m_ghosts. This function won't do anything with pacman
@@ -169,4 +169,9 @@ class CGame {
      * @returns True, if wall on position_in_row touches a wall above, false otherwise
      */
     static bool touches_wall_above(const CMap & map, const CPosition & position);
+
+    /**
+     * Method, that handles adding static items to the game. Probability of adding one is set by game settings
+     */
+    void add_static_item() const;
 };

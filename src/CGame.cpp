@@ -8,6 +8,11 @@
 #include <limits>
 #include "CGame.h"
 #include "CCoin.h"
+#include "CCherry.h"
+#include "CGun.h"
+#include "CTeleport.h"
+
+#define NUMBER_OF_STATIC_ITEMS 4
 
 using namespace std;
 
@@ -57,13 +62,14 @@ void CGame::add_ghost(const shared_ptr<CGhost> & ghost) {
 
 
 void CGame::update() {
-    static size_t hunting_time = 0;
+    static int hunting_time = 0;
     size_t pacman_score = m_pacman->get_score();
 
     // Main logic
     update_positions();
-    pick_items();
     delete_inactive();
+    m_map.update_static_items();
+    add_static_item();
 
     // Counts number of coins on the map. Coin adds score, so this way its checked
     // Needed actions, like shutting the game down, are taken in CApplication
@@ -93,6 +99,7 @@ void CGame::delete_inactive() {
 
         m_ghosts.erase(ghost);
         m_map.get_field((*ghost)->get_position())->m_has_someone_on = false;
+        break;  // Only one ghost can be killed at one move
     }
 }
 
@@ -140,8 +147,8 @@ void CGame::pick_items() {
 
 void CGame::update_positions() {
     // New position of Pacman
-    int number_or_moves = static_cast<int>(m_pacman->get_speed());
-    if (rand() % 100 < (m_pacman->get_speed() - number_or_moves) * 100) {  // Counts decimal places
+    int number_or_moves = m_pacman->get_speed() / 100;
+    if (rand() % 100 < m_pacman->get_speed() - number_or_moves * 100) {  // Counts decimal places
         number_or_moves++;
     }
 
@@ -165,14 +172,14 @@ void CGame::update_positions() {
             m_map.get_field(possible_position)->m_has_someone_on = true;
 
             pacman_collision();     // Handles everything about collisions
-            break;
+            break;  // Breaks after there is collision with a ghost
         }
 
         m_pacman->set_position(possible_position);
         m_map.get_field(old_position)->m_has_someone_on = false;
         m_map.get_field(possible_position)->m_has_someone_on = true;
 
-        m_pacman->pick_item(*m_map.get_field(possible_position));
+        pick_items();
     }
 
     for (const auto & ghost: m_ghosts) {
@@ -181,8 +188,8 @@ void CGame::update_positions() {
         CPosition pacman_position = m_pacman->get_position();
 
         // Determines, how many times should the object move
-        number_or_moves = static_cast<int>(ghost->get_speed());
-        if (rand() % 100 < (ghost->get_speed() - number_or_moves) * 100) {  // Counts decimal places
+        number_or_moves = ghost->get_speed() / 100;
+        if (rand() % 100 < ghost->get_speed() - number_or_moves * 100) {  // Counts decimal places
             number_or_moves++;
         }
 
@@ -315,7 +322,7 @@ void CGame::create_game() {
         }
 
         // Stay as long as you can
-        m_map.get_field(position)->add_static_object(CCoin{numeric_limits<size_t>::max()});
+        m_map.get_field(position)->add_static_object(CCoin{numeric_limits<int>::max()});
         increase_number_of_coins();
     }
 
@@ -431,4 +438,39 @@ bool CGame::there_is_a_coin() const {
 
 const CGameSettings & CGame::get_settings() const {
     return m_settings;
+}
+
+
+void CGame::add_static_item() const {
+    if (rand() % 100 > m_settings.bonus_chance) {
+        return;
+    }
+
+    CPosition position = m_map.get_random_valid_position();
+    CPosition second_position = m_map.get_random_valid_position();  // In case of teleport
+    if (position == CPosition{numeric_limits<size_t>::max(), numeric_limits<size_t>::max()}) {  // There is no place
+        return;
+    }
+
+    int random = rand() % (NUMBER_OF_STATIC_ITEMS - 1);     // CCoin is not wanted here
+    switch (random) {
+        case 0:
+            m_map.get_field(position)->add_static_object(CCherry{m_settings.objects_ttl});
+            break;
+        case 1:
+            m_map.get_field(position)->add_static_object(CGun{m_settings.objects_ttl});
+            break;
+        case 2:
+            // Second position wouldn't be valid
+            if (second_position == CPosition{numeric_limits<size_t>::max(), numeric_limits<size_t>::max()}) {
+                break;
+            }
+
+            m_map.get_field(position)->add_static_object(CTeleport{second_position, m_settings.objects_ttl});
+            m_map.get_field(second_position)->add_static_object(CTeleport{position, m_settings.objects_ttl});
+
+            break;
+        default:
+            break;
+    }
 }
