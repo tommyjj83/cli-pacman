@@ -51,27 +51,29 @@ void CReadConfiguration::load_appearance(const CInterface & interface, CObjectsA
         interface.print_message("OK: " + new_appearance.first + '\'' + new_appearance.second + '\'');
     }
 
-    interface.print_message("Read successful. New appearance:\n");
+    interface.print_message("\nRead successful. New appearance:\n");
     interface.print_appearances();
 }
 
 
-CGame CReadConfiguration::load_map(const CInterface & interface, const CObjectsAppearance & appearance,
-                                   const CGameSettings & settings) {
+shared_ptr<CGame> CReadConfiguration::load_map(const CInterface & interface, const CObjectsAppearance & appearance,
+                                               const CGameSettings & settings) {
     vector<string> lines;
 
     try {
         lines = read_map_file("map_config.txt");
     } catch (const exception & e) {
-        interface.print_message("No file \'map_config.txt\' found.");
-        throw logic_error("Error while opening the file");
+        interface.print_message(e.what());
+
+        return nullptr;
     }
 
     try {
         return create_game(appearance, lines, settings);
     } catch (const exception & e) {
         interface.print_message(e.what());
-        throw logic_error("Error while creating a game");
+
+        return nullptr;
     }
 }
 
@@ -80,85 +82,43 @@ CGameSettings CReadConfiguration::load_settings(const CInterface & interface) {
     ifstream input_file("game_settings_config.txt", ios::in);
 
     if (!input_file) {
-        interface.print_message("No file \'game_settings_config.txt\' found.");
-        throw logic_error("Error while opening the file");
+        throw logic_error("No file \'game_settings_config.txt\' found.");
     }
 
+    CGameSettings new_settings;
     string line, to_set, left_over;
     double value;
-    CGameSettings new_settings{};   // Default initialized
 
     while (!input_file.eof()) {
         getline(input_file, line);
         trim_line(line);
+
         if (line.empty()) {
             continue;
         }
 
         istringstream iss{line};
+        iss >> to_set;
+        if (!(iss >> value)) {
+            interface.print_message("There has to be a number after TO_SET. Format: TO_SET VALUE");
+            continue;
+        }
 
-        iss >> to_set >> value >> left_over;
+        iss >> left_over;
 
-        if (left_over.empty()) {
+        // Check if there were some invalid characters on the rest of the line
+        if (!left_over.empty()) {
             left_over.clear();
             interface.print_message("Invalid character at the end of the line. Format: TO_SET VALUE");
             continue;
         }
 
-        if (to_set == "GHOST_SPEED") {
-            if (value > 5 || value < 1) {
-                interface.print_message("Speed values has to be between 1 and 5");
-                continue;
-            }
-            new_settings.ghost_speed = value;
-        } else if (to_set == "VULNERABLE_GHOST_SPEED") {
-            if (value > 5 || value < 1) {
-                interface.print_message("Speed values has to be between 1 and 5");
-                continue;
-            }
-            new_settings.vulnerable_ghost_speed = value;
-        } else if (to_set == "PACMAN_SPEED") {
-            if (value > 5 || value < 1) {
-                interface.print_message("Speed values has to be between 1 and 5");
-                continue;
-            }
-            new_settings.pacman_speed = value;
-        } else if (to_set == "HUNTING_PACMAN_SPEED") {
-            if (value > 5 || value < 1) {
-                interface.print_message("Speed values has to be between 1 and 5");
-                continue;
-            }
-            new_settings.hunting_pacman_speed = value;
-        } else if (to_set == "HUNTING_TIME") {
-            if (value < 1) {
-                interface.print_message("Hunting time has to be at least 1");
-                continue;
-            }
-            new_settings.hunting_time = value;
-        } else if (to_set == "OBJECTS_TTL") {
-            if (value < 1) {
-                interface.print_message("Objects time to live has to be at least 1");
-                continue;
-            }
-            new_settings.objects_ttl = value;
-        } else if (to_set == "MAP_WIDTH") {
-            if (value < 10 || value > 80) {
-                interface.print_message("Map width has to be between 10 and 80.");
-                continue;
-            }
-            new_settings.map_width = value;
-        } else if (to_set == "MAP_HEIGHT") {
-            if (value < 10 || value > 80) {
-                interface.print_message("Map height has to be between 10 and 80.");
-                continue;
-            }
-            new_settings.map_height = value;
-        } else {
-            interface.print_message("Settings not found");
+        if (new_settings.change_value(to_set, value) == false) {
+            interface.print_message("Settings does not exist or value is out of range");
         }
     }
 
-    interface.print_message("Read successful. New settings:\n");
+    interface.print_message("\nRead successful. New settings:\n");
     interface.print_settings(new_settings);
 
     return new_settings;
@@ -240,20 +200,22 @@ std::vector<std::string> CReadConfiguration::read_map_file(const std::string & i
 
 void CReadConfiguration::validate_map_size(const std::vector<std::string> & map) {
     if (map.empty()) {
-        throw logic_error("Invalid height of map. Minimum size is 5x5.");
+        throw logic_error("Invalid size of map. Minimum size is 6x6.");
     }
 
-    // Surely there is one, and all of them needs to have the same height, so even the first one
-    size_t ref_len = map[0].length();
+    if (map.size() < 6) {
+        throw logic_error("Invalid map height.");
+    }
 
-    for (const auto & line: map) {
+    size_t ref_len = map[0].length();
+    if (ref_len < 6) {
+        throw logic_error("Invalid map width.");
+    }
+
+    for (const auto & line : map) {
         if (line.length() != ref_len) {
             throw logic_error("Inconsistent size of map. All rows need to have same amount of characters");
         }
-    }
-
-    if (ref_len < 5) {
-        throw logic_error("Invalid width of map.");
     }
 }
 
@@ -272,7 +234,7 @@ bool CReadConfiguration::is_surrounded_by_walls(char wall, const vector<string> 
     }
 
     for (const string & line : map) {
-        if (line[0] != wall || line[map[0].length()] != wall) {
+        if (line[0] != wall || line[line.length() - 1] != wall) {
             return false;
         }
     }
@@ -301,7 +263,7 @@ shared_ptr<CField> CReadConfiguration::create_field(const string & object, size_
     } else if (object == "GHOST" || object == "VULNERABLE_GHOST"){
         shared_ptr<CMove> move = CMove::choose_random_moving_mode();
         CGhost new_object{1, *move, settings.ghost_speed};
-        new_object.set_position(CPosition{x, y}, new_field);
+        new_object.set_position(CPosition{x, y});
         new_field->m_has_someone_on = true;
 
         new_game.add_ghost(make_shared<CGhost>(new_object));
@@ -312,7 +274,7 @@ shared_ptr<CField> CReadConfiguration::create_field(const string & object, size_
         }
 
         CPacMan new_object{3, settings.pacman_speed};
-        new_object.set_position(CPosition{x, y}, new_field);
+        new_object.set_position(CPosition{x, y});
         new_field->m_has_someone_on = true;
         new_game.m_pacman = make_shared<CPacMan>(new_object);
 
@@ -362,12 +324,12 @@ bool CReadConfiguration::handle_teleports(const std::vector<std::string> & strin
 }
 
 
-CGame CReadConfiguration::create_game(const CObjectsAppearance & appearance,
+shared_ptr<CGame> CReadConfiguration::create_game(const CObjectsAppearance & appearance,
                                       const std::vector<std::string> & map, const CGameSettings & settings) {
     validate_map_size(map);
 
+    // Map HAS to be surrounded by walls
     char wall_character = appearance.get_appearance("WALL");
-
     if (!is_surrounded_by_walls(wall_character, map)) {
         throw logic_error("Map must be surrounded by walls from all sides.");
     }
@@ -376,7 +338,7 @@ CGame CReadConfiguration::create_game(const CObjectsAppearance & appearance,
     // done separately
     char teleport_appearance = appearance.get_appearance("TELEPORT");
     CMap new_map{map.size(), map[0].length()};
-    CGame new_game{};
+    shared_ptr<CGame> new_game = make_shared<CGame>(CGame{});
 
     // Handles teleports separately. It is because they need to be pared, unlike other objects
     if (handle_teleports(map, new_map, teleport_appearance) == false) {
@@ -391,25 +353,28 @@ CGame CReadConfiguration::create_game(const CObjectsAppearance & appearance,
             }
 
             // Finds out, which object should be added next
-            string object;
-            try {
-                object = appearance.get_object(map[x][y]);
-            } catch (const exception & e) {
+            string object = appearance.get_object(map[x][y]);
+            if (object.empty()) {
                 throw logic_error("Object with given appearance not found.");
             }
 
             // Creates a new field and adds it to the map
             // Here the error will be ignored, so it can be handled outside
-            shared_ptr<CField> new_field = create_field(object, x, y, settings, new_game);
+            shared_ptr<CField> new_field = create_field(object, x, y, settings, *new_game);
             new_map.set_field(CPosition{x, y}, new_field);
         }
     }
 
-    if (!new_game.there_is_a_coin()) {
+    if (!new_game->there_is_a_coin()) {
         throw logic_error("There is no coin on the map!");
     }
 
-    new_game.set_settings(settings);
+    if (new_game->m_pacman == nullptr) {
+        throw logic_error("There has to be a pacman on the map!");
+    }
+
+    new_game->set_map(new_map);
+    new_game->set_settings(settings);
 
     return new_game;
 }

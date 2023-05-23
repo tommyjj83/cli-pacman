@@ -16,7 +16,7 @@ class CField {
   public:
     CField()
     :   m_has_someone_on{false},
-        m_is_accessible{false} {};
+        m_is_accessible{true} {};
 
     CField(const CField & other) {
         if (other.m_static_object != nullptr) {

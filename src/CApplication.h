@@ -50,8 +50,6 @@ class CApplication {
     bool m_is_running = true;
     /** @var Signalizes, if the game should start. It's not used for shutting down the game. */
     bool m_game_should_start = false;
-    /** @var Object used to read user configuration */
-    CReadConfiguration m_configuration_reader{};
 
     /**
      * Handles running of the game. Executes commands and controls the game
@@ -59,14 +57,14 @@ class CApplication {
     void run_game();
 
     /**
-     * Initializes the application, sets up commands, and objects appearance.
-     */
-    void init();
-
-    /**
      * This method executes given command. It does not check, whether this command should be executed
      * @param[in] command Name of the command to be executed
      * @returns True, if command was found, false otherwise
      */
     bool execute_command(const std::string & command);
+
+    /**
+     * This method saves score of current player
+     */
+    void save_score() const;
 };

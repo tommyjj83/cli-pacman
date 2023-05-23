@@ -30,4 +30,15 @@ class CFunctionsDump {
     static void print_appearances(const CInterface & interface);
 
     static void print_commands(const CInterface & interface);
+
+    static void load_appearances(const CInterface & interface, CObjectsAppearance & appearance);
+
+    static std::shared_ptr<CGame> load_map(const CInterface & interface, const CObjectsAppearance & appearance,
+                                           const CGameSettings & settings);
+
+    static std::shared_ptr<CGame> load_settings(const CInterface & interface);
+
+    static void initialize_default(CGame & game, CInterface & interface);
+
+    static void print_scoreboard(const CInterface & interface);
 };

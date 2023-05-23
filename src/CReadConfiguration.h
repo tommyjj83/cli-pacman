@@ -23,11 +23,11 @@ class CReadConfiguration {
      * @param[in] interface CInterface object using which the method can interact with the user
      * @param[in] appearance CAppearance object, using which the application will recognize objects
      * @param[in] settings CGameSettings object representing game settings
-     * @throws std::logic_error if an error occurred
-     * @returns New game corresponding to the map provided
+     * @returns New game corresponding to the map provided with the settings given or nullptr if an error occurred
      */
-    [[nodiscard]] static CGame load_map(const CInterface & interface, const CObjectsAppearance & appearance,
-                                        const CGameSettings & settings);
+    [[nodiscard]] static std::shared_ptr<CGame> load_map(const CInterface & interface,
+                                                         const CObjectsAppearance & appearance,
+                                                         const CGameSettings & settings);
 
     /**
      * This method handles reading a predefined object appearance by user in appearance_config.txt
@@ -38,7 +38,8 @@ class CReadConfiguration {
 
      /**
       * This method handles reading a settings of a game from game_settings_config.txt
-      * @throws std::logic_error if an error occurred
+      * @param[in] interface Interface used for communication with the user
+      * @throws std::logic_error If the file game_settings_config.txt does not exist
       * @returns CGameSettings object storing the settings set by a user
       */
      static CGameSettings load_settings(const CInterface & interface);
@@ -109,8 +110,9 @@ class CReadConfiguration {
      * @throws std::logic_error if an error occurred
      * @returns CGame object created according to the map and appearances provided
      */
-    [[nodiscard]] static CGame create_game(const CObjectsAppearance & appearance,
-                                           const std::vector<std::string> & map_rows, const CGameSettings & settings);
+    [[nodiscard]] static std::shared_ptr<CGame> create_game(const CObjectsAppearance & appearance,
+                                                            const std::vector<std::string> & map_rows,
+                                                            const CGameSettings & settings);
 
     /**
      * Parses line consisting of new appearance of an object. Format: *object* '*appearance*'

@@ -15,12 +15,8 @@ CPosition CPacMan::get_next_position() const {
 }
 
 
-bool CPacMan::pick_item() {
-    if (auto field = m_field.lock()) {
-        return field->pick_item(*this);
-    }
-
-    return false;
+bool CPacMan::pick_item(CField & field) {
+    return field.pick_item(*this);
 }
 
 
@@ -48,18 +44,21 @@ void CPacMan::set_speed(double new_speed) {
     m_speed = new_speed;
 }
 
+
 double CPacMan::get_speed() const {
     return m_speed;
 }
 
-void CPacMan::set_position(const CPosition & new_position, const std::weak_ptr<CField> & new_field) {
+
+void CPacMan::set_position(const CPosition & new_position) {
     m_position = new_position;
-    m_field = new_field;
 }
+
 
 const CPosition & CPacMan::get_position() const {
     return m_position;
 }
+
 
 bool CPacMan::subtract_live() {
     m_lives -= m_lives == 0 ? 0 : 1;
@@ -67,9 +66,11 @@ bool CPacMan::subtract_live() {
     return m_lives > 0;
 }
 
+
 void CPacMan::add_live() {
     m_lives++;
 }
+
 
 bool CPacMan::is_alive() const {
     return m_lives > 0;

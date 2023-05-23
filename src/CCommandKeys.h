@@ -19,6 +19,7 @@ class CCommandKeys {
 
     /**
      * Changes key of given command
+     *      Command comparison is case insensitive.
      * @param[in] command Command, which key should be changed
      * @param[in] new_key Value (character), which should be used as @commands key
      * @returns Returns true, if change was successful, false otherwise
@@ -27,13 +28,15 @@ class CCommandKeys {
 
     /**
      * Searches and returns key of given command
+     *      Command comparison is case insensitive.
      * @param[in] command Command which key should be determined
      * @returns Character representing given command. If the key was not found, returns \0 (terminating null)
      * */
-    [[nodiscard]] char get_key(const std::string & object) const;
+    [[nodiscard]] char get_key(const std::string & command) const;
 
     /**
-     * Searches and returns command of given key
+     * Searches and returns command of given key.
+     *      Key comparison is case insensitive.
      * @param[in] key Key which command should be determined
      * @returns Name of the command invoked by given key. If the command was not found, returns empty string
      * */
@@ -53,6 +56,7 @@ class CCommandKeys {
 
     /**
      * Determines, whether the command is possible to be executed in current application state.
+     *      Command comparison is case insensitive.
      * @param[in] command Name of the command which availability should be determined
      * @param[in] game_is_on States, whether the game is running, or it is down (so only application is running)
      * @returns True, if the command is available in given application state, false otherwise

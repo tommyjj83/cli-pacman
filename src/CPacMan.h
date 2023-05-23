@@ -37,9 +37,10 @@ class CPacMan {
 
     /**
      * Picks up an item on a field, that the object is currently located on
+     * @param[in] field The field, on which the pacman is
      * @returns True, if picking was successful, false otherwise
      */
-    bool pick_item();
+    bool pick_item(CField & field);
 
     /**
      * Changes PacMans direction
@@ -76,9 +77,8 @@ class CPacMan {
      *      change just the position, but the pointer to the field itself will not be changed. This might lead to
      *      undefined behaviour
      * @param[in] new_position New position of the object
-     * @param[in] new_field Field, on which the object should be located from now
      */
-    void set_position(const CPosition & new_position, const std::weak_ptr<CField> & new_field = std::weak_ptr<CField>());
+    void set_position(const CPosition & new_position);
 
     /**
      * Position getter
@@ -117,8 +117,6 @@ class CPacMan {
     size_t m_lives;
     /** @var Position, where is this object located */
     CPosition m_position{};
-    /** @var Weak pointer to a filed where is this object located */
-    std::weak_ptr<CField> m_field{};
     /** @var Direction of this object */
     EDirection m_direction = EDirection::NONE;
     /** @var Score of Pacman */

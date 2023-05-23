@@ -21,11 +21,18 @@ void CGame::print(const CInterface & interface) const {
                 continue;
             }
 
+            // False was returned, so some moving object is there
+
             if (CPosition{row, column} == m_pacman->get_position()) {
                 CPacMan::print(interface.m_os, interface.m_appearance);
                 continue;
             }   // else it is a ghost
 
+            if (m_ghosts.empty()) {
+                throw logic_error("ERROR NO GHOST BUT IT SHOULD BE PRINTED");
+            }
+
+            // All ghosts are the same
             m_ghosts[0]->print(interface.m_os, interface.m_appearance);
         }
 
@@ -51,11 +58,18 @@ void CGame::add_ghost(const shared_ptr<CGhost> & ghost) {
 
 void CGame::update() {
     static size_t hunting_time = 0;
+    size_t pacman_score = m_pacman->get_score();
 
     // Main logic
     update_positions();
     pick_items();
     delete_inactive();
+
+    // Counts number of coins on the map. Coin adds score, so this way its checked
+    // Needed actions, like shutting the game down, are taken in CApplication
+    for (size_t i = 0; i < m_pacman->get_score() - pacman_score; i++) {
+        m_number_of_coins--;
+    }
 
     // Which can happen only when pacman is hunting
     if (m_pacman->is_hunting) {
@@ -85,7 +99,7 @@ void CGame::delete_inactive() {
 
 void CGame::pick_items() {
     CPosition old_position = m_pacman->get_position();
-    m_pacman->pick_item();
+    m_pacman->pick_item(*m_map.get_field(old_position));
 
     // The item was not teleport, so it already did its work
     if (m_pacman->get_position() == old_position && !m_pacman->is_hunting) {
@@ -108,14 +122,14 @@ void CGame::pick_items() {
     // If there was no-one on the other side of the teleport, just delete this object from old field and add it on
     // the new field (teleported)
     if (!m_map.get_field(m_pacman->get_position())->is_occupied(true)) {
-        m_pacman->set_position(m_pacman->get_position(), m_map.get_field(m_pacman->get_position()));
+        m_pacman->set_position(m_pacman->get_position());
         m_map.get_field(old_position)->m_has_someone_on = false;
         m_map.get_field(m_pacman->get_position())->m_has_someone_on = true;
 
         return;
     }
 
-    m_pacman->set_position(m_pacman->get_position(), m_map.get_field(m_pacman->get_position()));
+    m_pacman->set_position(m_pacman->get_position());
     m_map.get_field(old_position)->m_has_someone_on = false;
     m_map.get_field(m_pacman->get_position())->m_has_someone_on = true;
 
@@ -146,7 +160,7 @@ void CGame::update_positions() {
         // Check for collisions
         if (m_map.get_field(possible_position)->is_occupied(true)) {
             // Preparation for the function, which needs pacman to be on the same position with the ghost
-            m_pacman->set_position(possible_position, m_map.get_field(possible_position));
+            m_pacman->set_position(possible_position);
             m_map.get_field(old_position)->m_has_someone_on = false;
             m_map.get_field(possible_position)->m_has_someone_on = true;
 
@@ -154,11 +168,11 @@ void CGame::update_positions() {
             break;
         }
 
-        m_pacman->set_position(possible_position, m_map.get_field(possible_position));
+        m_pacman->set_position(possible_position);
         m_map.get_field(old_position)->m_has_someone_on = false;
         m_map.get_field(possible_position)->m_has_someone_on = true;
 
-        m_pacman->pick_item();
+        m_pacman->pick_item(*m_map.get_field(possible_position));
     }
 
     for (const auto & ghost: m_ghosts) {
@@ -186,7 +200,7 @@ void CGame::update_positions() {
 
             // If the field isn't occupied, just change the position
             if (!m_map.get_field(possible_position)->is_occupied(true)) {
-                ghost->set_position(possible_position, m_map.get_field(possible_position));
+                ghost->set_position(possible_position);
                 m_map.get_field(old_position)->m_has_someone_on = false;
                 m_map.get_field(possible_position)->m_has_someone_on = true;
 
@@ -196,7 +210,7 @@ void CGame::update_positions() {
             // The collision is with pacman
             if (pacman_position == possible_position) {
                 // Here I place both ghost and pacman on the same field. That is what pacman_collision() expects
-                ghost->set_position(possible_position, m_map.get_field(possible_position));
+                ghost->set_position(possible_position);
                 m_map.get_field(old_position)->m_has_someone_on = false;
                 m_map.get_field(possible_position)->m_has_someone_on = true;
                 pacman_collision();
@@ -215,13 +229,13 @@ void CGame::update_positions() {
 }
 
 
-void CGame::swap_positions(const shared_ptr<CGhost> & first, const shared_ptr<CGhost> & second) const {
+void CGame::swap_positions(const shared_ptr<CGhost> & first, const shared_ptr<CGhost> & second) {
     const CPosition & first_position = first->get_position();
     const CPosition & second_position = second->get_position();
 
     // Here, since it just swaps positions, the positions should be valid
-    second->set_position(first_position, m_map.get_field(first_position));
-    first->set_position(second_position, m_map.get_field(second_position));
+    second->set_position(first_position);
+    first->set_position(second_position);
 }
 
 
@@ -263,12 +277,12 @@ shared_ptr<CGhost> CGame::get_ghost_with_position(const CPosition & position) co
 void CGame::pacman_collision() const {
     if (m_pacman->is_hunting) {
         get_ghost_with_position(m_pacman->get_position())->kill();
-        m_pacman->set_position(m_pacman->get_position(), m_map.get_field(m_pacman->get_position()));
+        m_pacman->set_position(m_pacman->get_position());
     } else {
         m_pacman->subtract_live();
 
         CPosition new_position = m_map.get_random_valid_position();
-        m_pacman->set_position(new_position, m_map.get_field(new_position));
+        m_pacman->set_position(new_position);
         m_map.get_field(new_position)->m_has_someone_on = true;
     }
 }
@@ -287,7 +301,7 @@ void CGame::create_game() {
     // Since there is always place for a pacman, this should never fail (see how create_map works)
     CPosition position = m_map.get_random_valid_position();
     m_pacman = make_shared<CPacMan>(CPacMan{3, m_settings.pacman_speed});
-    m_pacman->set_position(position, m_map.get_field(position));
+    m_pacman->set_position(position);
     m_map.get_field(position)->m_has_someone_on = true;
 
     // Place coins
@@ -306,7 +320,7 @@ void CGame::create_game() {
     }
 
     // Place ghosts
-    size_t number_of_ghosts = (m_settings.map_height * m_settings.map_width) / 100 + 1;
+    size_t number_of_ghosts = (m_settings.map_height * m_settings.map_width) / 200;
     for (size_t num = 0; num < number_of_ghosts; num++) {
         position = m_map.get_random_valid_position();
 
@@ -317,7 +331,7 @@ void CGame::create_game() {
 
         m_ghosts.emplace_back(make_shared<CGhost>(CGhost{1, *CMove::choose_random_moving_mode(),
                                                          m_settings.ghost_speed}));
-        (*(m_ghosts.end() - 1))->set_position(position, m_map.get_field(position));
+        (*(m_ghosts.end() - 1))->set_position(position);
         m_map.get_field(position)->m_has_someone_on = true;
     }
 }
@@ -332,12 +346,12 @@ CMap CGame::create_map(size_t number_of_rows, size_t number_of_columns) {
         number_of_columns = 6;
     }
 
-    CMap map{number_of_rows, number_of_columns};  // All walls right now
+    CMap map{number_of_rows, number_of_columns};  // All empty fields right now
     size_t number_of_walls = number_of_columns / 5;   // Number of walls in each row
 
-    clear_map(map);
+    surround_map_by_walls(map);
 
-    // For each row, select randomly number_of_walls walls, so none touch (and the map is fully accessible
+    // For each row, select randomly number_of_walls walls, so none touch (and the map is fully accessible)
     for (size_t row = 1; row < number_of_rows - 1; row++) {
         size_t counter = 0;
         while (counter < number_of_walls) {
@@ -348,6 +362,7 @@ CMap CGame::create_map(size_t number_of_rows, size_t number_of_columns) {
             }
 
             if (row == 1) {     // There is nothing to check, it's first row
+                map.get_field(CPosition{row, possible_wall})->set_accessibility(false);
                 counter++;
                 continue;
             }
@@ -367,13 +382,18 @@ CMap CGame::create_map(size_t number_of_rows, size_t number_of_columns) {
 }
 
 
-void CGame::clear_map(CMap & map) {
+void CGame::surround_map_by_walls(CMap & map) {
     CPosition map_size = map.get_map_size();
 
-    for (size_t i = 1; i < map_size.m_x - 1; i++) {
-        for (size_t j = 1; j < map_size.m_y - 1; j++) {
-            map.get_field(CPosition{i, j})->set_accessibility(true);
-        }
+    for (size_t idx = 0; idx < map_size.m_y; idx++) {
+        map.get_field(CPosition{0, idx})->set_accessibility(false);
+        map.get_field(CPosition{map_size.m_x - 1, idx})->set_accessibility(false);
+    }
+
+    // Because why not save two iterations
+    for (size_t idx = 1; idx < map_size.m_x - 1; idx++) {
+        map.get_field(CPosition{idx, 0})->set_accessibility(false);
+        map.get_field(CPosition{idx, map_size.m_y - 1})->set_accessibility(false);
     }
 }
 
@@ -403,6 +423,12 @@ void CGame::increase_number_of_coins() {
     m_number_of_coins++;
 }
 
+
 bool CGame::there_is_a_coin() const {
     return m_number_of_coins > 0;
+}
+
+
+const CGameSettings & CGame::get_settings() const {
+    return m_settings;
 }

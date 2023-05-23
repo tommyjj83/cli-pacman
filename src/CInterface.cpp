@@ -18,6 +18,8 @@ string CInterface::read_line() const {
 
     getline(m_is, line);
 
+    trim_line(line);
+
     return line;
 }
 
@@ -53,10 +55,24 @@ vector<string> CInterface::get_commands(bool game_is_on) const {
             commands.push_back(command);
         }
 
+        // Reads just one line of commands
         break;
     }
 
     return commands;
+}
+
+
+void CInterface::trim_line(std::string & line) {
+    size_t first_letter = line.find_first_not_of(" \t\n");
+    if (first_letter == string::npos) {
+        line = "";
+        return;
+    }
+
+    size_t last_letter = line.find_last_not_of(" \t\n");
+
+    line = line.substr(first_letter, last_letter - first_letter + 1);
 }
 
 
@@ -65,15 +81,8 @@ vector<char> CInterface::parse_line(const std::string & line) const {
     vector<char> to_return;
 
     string command;
-    while (getline(iss, command, ',')) {
-        // Trim the command key
-        size_t first_letter = command.find_first_not_of(" \t\n");
-        if (first_letter == string::npos) {     // No letters between commas
-            continue;
-        }
-
-        size_t last_letter = command.find_last_not_of(" \t\n");
-        command = line.substr(first_letter, last_letter - first_letter + 1);
+    while (!iss.eof()) {
+        iss >> command;
 
         // Check, if length is valid, if so add it to the vector
         if (command.length() > 1) {
@@ -111,13 +120,13 @@ void CInterface::print_help() const {
         return;
     }
 
-    m_os << "Možnosti:" << endl << endl;
+    m_os << "Možnosti:" << endl;
 
-    m_os << "Vypiš příkazy: " << m_command_keys.get_key("PRINT_APPEARANCES");
+    m_os << "\tVypiš vzhled věcí a postav: " << m_command_keys.get_key("PRINT_APPEARANCES") << endl;
 
-    m_os << "Vypiš příkazy: " << m_command_keys.get_key("PRINT_COMMANDS");
+    m_os << "\tVypiš příkazy: " << m_command_keys.get_key("PRINT_COMMANDS") << endl;
 
-    m_os << "Konec hry/aplikace: " << m_command_keys.get_key("QUIT");
+    m_os << "\tKonec hry/aplikace: " << m_command_keys.get_key("QUIT") << endl;
 }
 
 
@@ -129,7 +138,7 @@ void CInterface::print_commands() const {
     m_os << "Jednotlivé příkazy:" << endl;
 
     for (const auto & command : m_command_keys) {
-        m_os << "\t" << command.first << "\t" << command.second << endl;
+        m_os << "\t" << command.first << " " << command.second << endl;
     }
 }
 
@@ -142,7 +151,7 @@ void CInterface::print_appearances() const {
     m_os << "Vzhled jednotlivých objektů:" << endl;
 
     for (const auto & appearance : m_appearance) {
-        m_os << "\t" << appearance.first << "\t'" << appearance.second << "'" << endl;
+        m_os << "\t" << appearance.first << " '" << appearance.second << "'" << endl;
     }
 }
 

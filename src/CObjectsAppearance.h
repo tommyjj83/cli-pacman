@@ -21,7 +21,8 @@ class CObjectsAppearance {
     void initialize_default();
 
     /**
-     * Changes given objects appearance. Doesn't allow change, if two objects would have the same appearance
+     * Changes given objects appearance. Doesn't allow change, if two objects would have the same appearance.
+     *      Object comparison is case insensitive.
      * @param[in] object Object, which appearance should be changed
      * @param[in] new_value Value (character), which should be used as @object appearance
      * @throws std::invalid_argument if object doesn't exist or two objects would have the same appearance
@@ -29,19 +30,20 @@ class CObjectsAppearance {
     void change_appearance(const std::string & object, char new_value);
 
     /**
-     * Searches and returns appearance of given object, or \0 if the object was not found
+     * Searches and returns appearance of given object, or \0 if the object was not found.
+     *      Object comparison is case insensitive.
      * @param[in] object Object which appearance should be determined
      * @returns Character representing given objects appearance, or \0 if the object was not found
      */
     [[nodiscard]] char get_appearance(const std::string & object) const;
 
     /**
-     * Searches, which object does have desired appearance
+     * Searches, which object does have desired appearance.
+     *      Appearance comparison is case sensitive
      * @param[in] appearance Character, representing the unknown object
-     * @throw std::invalid_argument if given object is not found
-     * @returns The object with given appearance
+     * @returns The object with given appearance or empty string, if object was not found
      */
-    [[nodiscard]] const std::string & get_object(char appearance) const;
+    [[nodiscard]] std::string get_object(char appearance) const;
 
     [[nodiscard]] std::map<std::string, char>::const_iterator begin() const;
 

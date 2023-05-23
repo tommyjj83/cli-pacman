@@ -7,13 +7,15 @@
 
 #include <cstdlib>
 #include <algorithm>
+#include <string>
+
 
 class CGameSettings {
   public:
     CGameSettings()
-    :   ghost_speed{1.5},
+    :   ghost_speed{1.2},
         vulnerable_ghost_speed{1},
-        pacman_speed{1},
+        pacman_speed{1.1},
         hunting_pacman_speed{2},
         hunting_time{5},
         objects_ttl{5},
@@ -41,6 +43,15 @@ class CGameSettings {
      * Initializes all variables with default values
      */
     void initialize_default();
+
+    /**
+     * Changes a value of given variable given in to_change. Note, that some values are type size_t, so there will
+     *      happen a conversion
+     * @param[in] to_change Variable to be changed
+     * @param[in] new_value New value to be set
+     * @returns True, if change was successful, false otherwise
+     */
+    bool change_value(const std::string & to_change, double new_value);
 
     double ghost_speed;
     double vulnerable_ghost_speed;

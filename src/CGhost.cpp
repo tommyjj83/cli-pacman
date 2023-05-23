@@ -64,9 +64,8 @@ double CGhost::get_speed() const {
 }
 
 
-void CGhost::set_position(const CPosition & new_position, const std::weak_ptr<CField> & new_field) {
+void CGhost::set_position(const CPosition & new_position) {
     m_position = new_position;
-    m_field = new_field;
 }
 
 

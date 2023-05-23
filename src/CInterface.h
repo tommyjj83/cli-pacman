@@ -12,6 +12,7 @@
 #include "CGameSettings.h"
 #include "CObjectsAppearance.h"
 
+
 /**
  * This class takes care of communication with user. Handles IO actions.
  */
@@ -54,7 +55,8 @@ class CInterface {
     [[nodiscard]] std::vector<std::string> get_commands(bool game_is_on) const;
 
     /**
-     * Loads a line from the input stream. If input stream is not available, returns empty string
+     * Loads a line from the input stream. If input stream is not available, returns empty string.
+     *      Leading and ending whitespaces are deleted
      * @returns A string read from the input stream
      */
     [[nodiscard]] std::string read_line() const;
@@ -81,10 +83,17 @@ class CInterface {
     std::ostream & m_os;
     /** @var Stores appearance of objects */
     CObjectsAppearance m_appearance{};
+
+  private:
     /** @var Stores keys of each command */
     CCommandKeys m_command_keys{};
 
-  private:
+    /**
+     * This method trims initial and ending whitespaces
+     * @param[in, out] line Line to be trimmed, trimmed line is returned in this variable
+     */
+    static void trim_line(std::string & line);
+
     /**
      * Method parses line with commands
      * @param[in] line String to be parsed

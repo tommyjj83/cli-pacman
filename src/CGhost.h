@@ -61,13 +61,10 @@ class CGhost {
     [[nodiscard]] double get_speed() const;
 
     /**
-     * Sets new position of the object. This method can be called without @new_field but be cautious, since this will
-     *      change just the position, but the pointer to the field itself will not be changed. This might lead to
-     *      undefined behaviour
+     * Sets new position of the object.
      * @param[in] new_position New position of the object
-     * @param[in] new_field Field, on which the object should be located from now
      */
-    void set_position(const CPosition & new_position, const std::weak_ptr<CField> & new_field = std::weak_ptr<CField>());
+    void set_position(const CPosition & new_position);
 
     /**
      * Position getter
@@ -100,8 +97,6 @@ class CGhost {
     size_t m_lives;
     /** @var Position, where is this object located */
     CPosition m_position{};
-    /** @var Weak pointer to a filed where is this object located */
-    std::weak_ptr<CField> m_field{};
     /** @var Direction of this object */
     EDirection m_direction = EDirection::NONE;
     /** @var Stores the speed of an object, number can be minimum of 1 */

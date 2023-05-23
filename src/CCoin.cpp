@@ -15,6 +15,6 @@ void CCoin::print(std::ostream & os, const CObjectsAppearance & appearance) {
 bool CCoin::pick(CPacMan & pacman) {
     pacman.set_score(pacman.get_score() + 1);
 
-    return false;
+    return true;
 }
 

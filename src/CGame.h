@@ -28,6 +28,7 @@ class CGame {
 
     /**
      * Creates a new game. Builds a map, places ghosts and pacman on the map.
+     *      Uses current settings, that are set.
      *      If size of the map would be too small or too big, it reduces its size to minimum or maximum
      */
     void create_game();
@@ -69,14 +70,18 @@ class CGame {
     void set_settings(const CGameSettings & new_settings);
 
     /**
+     * m_settings getter
+     * @returns Const reference on the current game settings
+     */
+    [[nodiscard]] const CGameSettings & get_settings() const;
+
+    /**
      * Increases number of coins on the map by one
      */
     void increase_number_of_coins();
 
     /**
      * Method to determine, if there is a coin on the map.
-     *      WARNING: m_number_of_coins does not change when a coin is picked, only says, how many of them were there
-     *      when the game started! Do no use to check for end of the game!
      * @returns True, if m_number_of_coins > 0, false otherwise
      */
     [[nodiscard]] bool there_is_a_coin() const;
@@ -84,6 +89,8 @@ class CGame {
     /** @var Pointer to the main character */
     std::shared_ptr<CPacMan> m_pacman;
 
+    /** @var Number of coins on the map at the beginning of the game*/
+    size_t m_number_of_coins = 0;
   private:
     /** @var A map on which the game is happening */
     CMap m_map;
@@ -91,10 +98,6 @@ class CGame {
     std::vector<std::shared_ptr<CGhost>> m_ghosts{};
     /** @var A settings of a game */
     CGameSettings m_settings;
-    /** @var Number of coins on the map at the beginning of the game*/
-    size_t m_number_of_coins = 0;
-    /** @var Number of points, when the game should end, because all coins were picked */
-    size_t point_target = 0;
 
     /**
      * Function deletes inactive objects from m_ghosts. This function won't do anything with pacman
@@ -116,7 +119,7 @@ class CGame {
      * @param[in, out] first First ghost
      * @param[in, out] second Second ghost
      */
-    void swap_positions(const std::shared_ptr<CGhost> & first, const std::shared_ptr<CGhost> & second) const;
+    static void swap_positions(const std::shared_ptr<CGhost> & first, const std::shared_ptr<CGhost> & second) ;
 
     /**
      * Method handles setting up a hunting, eg. when pacman can kill ghosts
@@ -152,10 +155,10 @@ class CGame {
     [[nodiscard]] static CMap create_map(size_t width, size_t height);
 
     /**
-     * Clears inner part of the map, eg. all fields inside the map will be accessible
-     * @param[out] map Map, which inner part should be cleared
+     * Sets all surrounding fields of the map to be walls
+     * @param[out] map Map, which should be surrounded by walls
      */
-    static void clear_map(CMap & map);
+    static void surround_map_by_walls(CMap & map);
 
     /**
      * Determines, whether the position given touches any wall in the row above, by whole side or even by corner.

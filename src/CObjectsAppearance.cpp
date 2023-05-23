@@ -4,6 +4,7 @@
  */
 
 #include <stdexcept>
+#include <algorithm>
 #include "CObjectsAppearance.h"
 
 using namespace std;
@@ -31,12 +32,17 @@ void CObjectsAppearance::initialize_default() {
 }
 
 
-void CObjectsAppearance::change_appearance(const std::string & object, char new_value) {
-    auto itr_appearance = m_appearances.find(object);
+void CObjectsAppearance::change_appearance(const string & object, char new_value) {
+    string object_to_change = object;
+    transform(object_to_change.begin(), object_to_change.end(), object_to_change.begin(), ::toupper);
+
+    // Does the object even exist?
+    auto itr_appearance = m_appearances.find(object_to_change);
     if (itr_appearance == m_appearances.end()) {
         throw invalid_argument("Object not found.");
     }
 
+    // Wouldn't there be a second object with the same appearance
     auto itr_object = m_objects.find(new_value);
     if (itr_object != m_objects.end()) {
         throw invalid_argument("Two objects cannot have the same appearance.");
@@ -44,15 +50,19 @@ void CObjectsAppearance::change_appearance(const std::string & object, char new_
 
     // Here the object exists and its appearance will be unique
 
-    itr_appearance->second = new_value;
+    // Erase the pair with old appearance and add a new one
+    m_objects.erase(itr_appearance->second);
+    m_objects.emplace(new_value, object_to_change);
 
-    m_objects.erase(itr_object);
-    m_objects.emplace(new_value, object);
+    itr_appearance->second = new_value;
 }
 
 
-char CObjectsAppearance::get_appearance(const std::string & object) const {
-    auto itr = m_appearances.find(object);
+char CObjectsAppearance::get_appearance(const string & object) const {
+    string to_change = object;
+    transform(to_change.begin(), to_change.end(), to_change.begin(), ::toupper);
+
+    auto itr = m_appearances.find(to_change);
     if (itr == m_appearances.end()) {
         return '\0';
     }
@@ -61,10 +71,10 @@ char CObjectsAppearance::get_appearance(const std::string & object) const {
 }
 
 
-const std::string & CObjectsAppearance::get_object(const char appearance) const {
+string CObjectsAppearance::get_object(const char appearance) const {
     auto itr = m_objects.find(appearance);
     if (itr == m_objects.end()) {
-        throw invalid_argument("Object not found.");
+        return "";
     }
 
     return itr->second;
