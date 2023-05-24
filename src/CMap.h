@@ -83,7 +83,7 @@ class CMap {
     bool set_field(const CPosition & position, std::shared_ptr<CField> field_to_add);
 
     /**
-     * Chooses a random valid position on the map of the object given.
+     * Chooses a random valid position on the map
      * @returns Random valid (accessible and not occupied) position on the map, or
      *      CPosition{numeric_limits<size_t>::max(), numeric_limits<size_t>::max()} if no such position exists
      */

@@ -41,7 +41,7 @@ void CReadConfiguration::load_appearance(const CInterface & interface, CObjectsA
             continue;
         }
 
-        // See CObjectsAppearance.change_appearance
+        // See CObjectsAppearance::change_appearance()
         try {
             appearance.change_appearance(new_appearance.first, new_appearance.second);
         } catch (const exception & e) {
@@ -161,13 +161,13 @@ pair<string, char> CReadConfiguration::parse_line(const string & line) {
     }
 
     if (iss.eof()) {
-        throw logic_error("Incorrect format. Format (example): PACMAN '#'\tHINT: Missing appearance");
+        throw logic_error("Incorrect format. Format: PACMAN '#'\tHINT: Missing appearance");
     }
 
     buffer[1] = iss.get();
 
     if (buffer[1] != '\'') {
-        throw logic_error("Incorrect format. Format: PACMAN '#'.\tHINT: Missing ending \'");
+        throw logic_error("Incorrect format. Format: PACMAN '#'\tHINT: Missing ending \'");
     }
 
     iss >> buffer[2];
@@ -218,7 +218,7 @@ void CReadConfiguration::validate_map_size(const std::vector<std::string> & map)
 
     for (const auto & line : map) {
         if (line.length() != ref_len) {
-            throw logic_error("Inconsistent size of map. All rows need to have same amount of characters");
+            throw logic_error("Inconsistent size of map. All rows need to have same amount of characters.");
         }
     }
 }
