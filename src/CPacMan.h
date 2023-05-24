@@ -6,9 +6,6 @@
 #pragma once
 
 #include <set>
-//#include "CStaticObject.h"
-//#include "CMap.h"
-//#include "CField.h"
 #include "CObjectsAppearance.h"
 #include "EDirection.h"
 #include "CPosition.h"
@@ -17,9 +14,8 @@ class CMap;
 class CField;
 class CStaticObject;
 
-
 /**
- * Derived of CDynamicObject, represents the main protagonist, PacMan
+ * Class representing the protagonist, PacMan
  */
 class CPacMan {
   public:
@@ -33,6 +29,11 @@ class CPacMan {
 
     ~CPacMan() = default;
 
+    /**
+     * Prints out pacmans appearance
+     * @param[out] os Output stream, where it should be printed
+     * @param[in] appearance CObjectsAppearance object, in which the appearance will be searched
+     */
     static void print(std::ostream & os, const CObjectsAppearance & appearance);
 
     /**
@@ -104,8 +105,8 @@ class CPacMan {
     [[nodiscard]] bool is_alive() const;
 
     /**
-     * This method will determine next position of the object
-     * @returns New position of an object
+     * This method will determine next position of pacman. This method doesn't change the position, just suggests one.
+     * @returns New suggested position of pacman
      */
     [[nodiscard]] CPosition get_next_position() const;
 

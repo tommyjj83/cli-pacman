@@ -119,6 +119,7 @@ class CReadConfiguration {
     /**
      * Parses line consisting of new appearance of an object. Format: *object* '*appearance*'
      * @param[in] line Line to be parsed
+     * @throws std::logic_error if the line has an invalid format
      * @returns Pair, where the first element is the object, and second is its appearance
      */
     [[nodiscard]] static std::pair<std::string, char> parse_line(const std::string & line);

@@ -9,6 +9,10 @@
 using namespace std;
 
 void CGun::print(ostream & os, const CObjectsAppearance & appearance) {
+    if (!os) {
+        return;
+    }
+
     os << appearance.get_appearance("GUN");
 }
 

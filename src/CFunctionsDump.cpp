@@ -11,23 +11,23 @@
 using namespace std;
 
 
-void CFunctionsDump::go_left(const CGame & game) {
-    game.m_pacman->change_direction(EDirection::LEFT);
+void CFunctionsDump::go_left(CPacMan & pacman) {
+    pacman.change_direction(EDirection::LEFT);
 }
 
 
-void CFunctionsDump::go_right(const CGame & game) {
-    game.m_pacman->change_direction(EDirection::RIGHT);
+void CFunctionsDump::go_right(CPacMan & pacman) {
+    pacman.change_direction(EDirection::RIGHT);
 }
 
 
-void CFunctionsDump::go_up(const CGame & game) {
-    game.m_pacman->change_direction(EDirection::UP);
+void CFunctionsDump::go_up(CPacMan & pacman) {
+    pacman.change_direction(EDirection::UP);
 }
 
 
-void CFunctionsDump::go_down(const CGame & game) {
-    game.m_pacman->change_direction(EDirection::DOWN);
+void CFunctionsDump::go_down(CPacMan & pacman) {
+    pacman.change_direction(EDirection::DOWN);
 }
 
 
@@ -62,8 +62,29 @@ void CFunctionsDump::load_appearances(const CInterface & interface, CObjectsAppe
 
 
 shared_ptr<CGame> CFunctionsDump::load_map(const CInterface & interface, const CObjectsAppearance & appearance,
-                                       const CGameSettings & settings) {
-    return CReadConfiguration::load_map(interface, appearance, settings);
+                                           const CGameSettings & settings) {
+    shared_ptr<CGame> game = CReadConfiguration::load_map(interface, appearance, settings);
+
+    if (game == nullptr) {
+        return nullptr;
+    }
+
+    interface.print_message("Load successful, but note, that executing this command overwrites all progress you made. "
+                            "Do you want to continue? y/n");
+
+    string answer = interface.read_line();
+    while (answer != "y" && answer != "Y" && answer != "n" && answer != "N") {
+        interface.print_message("Options: y-yes, n-no");
+        answer = interface.read_line();
+    }
+
+    if (answer == "n" || answer == "N") {
+        return nullptr;
+    }
+
+    interface.print_message("New game loaded!");
+
+    return game;
 }
 
 
@@ -72,13 +93,13 @@ shared_ptr<CGame> CFunctionsDump::load_settings(const CInterface & interface) {
         CGameSettings settings = CReadConfiguration::load_settings(interface);
 
         string answer;
-        interface.print_message("Nastavení načteno. Pokud ho však chcete začít používat, musí se "
-                                "vygenerovat nová hra. Tato akce je nevratná a smaže jakýkoli dosavadní postup."
-                                "Chcete pokračovat? y/n");
+        interface.print_message("\nNew settings loaded. However, if you want to start using it, a new game must be "
+                                "generated. This action is irreversible and deletes any previous progress. "
+                                "Do you want to continue? y/n");
 
         answer = interface.read_line();
         while (answer != "y" && answer != "Y" && answer != "n" && answer != "N") {
-            interface.print_message("Možnosti: y-ano, n-ne");
+            interface.print_message("Options: y-yes, n-no");
             answer = interface.read_line();
         }
 
@@ -91,6 +112,8 @@ shared_ptr<CGame> CFunctionsDump::load_settings(const CInterface & interface) {
         new_game->set_settings(settings);
         new_game->create_game();
 
+        interface.print_message("Success. Everything is ready!");
+
         return new_game;
 
     } catch (const exception & e) {
@@ -102,12 +125,12 @@ shared_ptr<CGame> CFunctionsDump::load_settings(const CInterface & interface) {
 
 
 void CFunctionsDump::initialize_default(CGame & game, CInterface & interface) {
-    interface.print_message("Provední tohoto příkazu smaže všechno nastavení a přepíše dosavadní postup. Chcete"
-                            " pokračovat? y-ano, n-ne");
+    interface.print_message("Executing this command deletes all settings and overwrites all progress you made. "
+                            "Do you want to continue? y/n");
 
     string answer = interface.read_line();
     while (answer != "y" && answer != "Y" && answer != "n" && answer != "N") {
-        interface.print_message("Možnosti: y-ano, n-ne");
+        interface.print_message("Options: y-yes, n-no");
         answer = interface.read_line();
     }
 
@@ -119,13 +142,15 @@ void CFunctionsDump::initialize_default(CGame & game, CInterface & interface) {
     game.set_settings(new_settings);
     game.create_game();
     interface.m_appearance.initialize_default();
+
+    interface.print_message("Brand new...");
 }
 
 
 void CFunctionsDump::print_scoreboard(const CInterface & interface) {
-    ifstream input_file("scoreboard.txt");
+    ifstream input_file("scoreboard");
     if (!input_file) {
-        interface.print_message("Bohužel výsledková listina nejlepších není k dispozici.");
+        interface.print_message("Unfortunately, the scoreboard is not available.");
         return;
     }
 
@@ -134,6 +159,8 @@ void CFunctionsDump::print_scoreboard(const CInterface & interface) {
     while (!input_file.eof()) {
         string line;
         getline(input_file, line);
+
+        CInterface::trim_line(line);
 
         // Somehow
         if (line.empty()) {
@@ -146,16 +173,20 @@ void CFunctionsDump::print_scoreboard(const CInterface & interface) {
         copy(istream_iterator<string>(iss), istream_iterator<string>(), back_inserter(parts));
 
         if (parts.size() < 2) {
-            interface.print_message("Řádek v souboru má nesprávný formát (jméno nebo skóre není přítomné)."
-                                    " Výsledky jsou nedostupné.");
+            interface.print_message("Line in the file has invalid format (name or score is not present). "
+                                    "Results are not available. The line:");
+            interface.print_message(line);
+
             return;
         }
 
         // Check, if the last part (the score) is actually a number
         for (char letter : *(parts.end() - 1)) {
             if (!isdigit(letter)) {
-                interface.print_message("Řádek v souboru má nesprávný formát (nekončí celkovým skóre). "
-                                        "Výsledky jsou nedostupné.");
+                interface.print_message("Line in the file has invalid format (doesn't end with a score). "
+                                        "Results are not available. The line:");
+                interface.print_message(line);
+
                 return;
             }
         }
@@ -169,14 +200,19 @@ void CFunctionsDump::print_scoreboard(const CInterface & interface) {
     }
 
     if (results.empty()) {
-        interface.print_message("Výsledková listina je prázná! Tak šup nažeň nějaké body.");
+        interface.print_message("The scoreboard is empty! Let's go and snatch some points!");
         return;
     }
 
-    interface.print_message("Výsledková listina:");
+    interface.print_message("The scoreboard:");
     int counter = 1;
     for (auto itr = results.begin(); itr != results.end() && counter < 11; itr++) {
-        interface.print_message(to_string(counter) + ". " + itr->second + "\t" + to_string(itr->first));
+        interface.print_message(to_string(counter) + ". " + itr->second + " " + to_string(itr->first));
         counter++;
     }
+}
+
+
+void CFunctionsDump::print_settings(const CInterface & interface, const CGameSettings & settings) {
+    settings.print(interface.m_os);
 }

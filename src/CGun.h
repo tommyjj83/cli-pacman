@@ -7,6 +7,9 @@
 
 #include "CStaticObject.h"
 
+/**
+ * Derived class from CStaticObject, representing a item that allows pacman to hunt ghosts
+ */
 class CGun : public CStaticObject {
   public:
     explicit CGun(int time_left)
@@ -24,5 +27,10 @@ class CGun : public CStaticObject {
 
     void print(std::ostream & os, const CObjectsAppearance & appearance) override;
 
+    /**
+     * When called, it changes pacman state to is_hunting = true. If pacman is already hunting, does nothing
+     * @param[in] pacman Pacman, who should pick up a gun
+     * @returns True, if picking up was successful, false otherwise
+     */
     bool pick(CPacMan & pacman) override;
 };

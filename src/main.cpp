@@ -13,7 +13,7 @@ int main() {
 
         application.run();
 
-        cout << "Někdy naschledanou :)" << endl;
+        cout << "Thanks for playing :)" << endl;
 
     } catch (const exception & e) {
         cerr << "Unexpected error occurred: " << endl;

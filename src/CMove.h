@@ -49,5 +49,15 @@ class CMove {
      * @param[in] map Map, on which is the object located
      * @returns Vector of possible directions, if there is no possible direction, empty vector is returned
      */
-    [[nodiscard]] static std::vector<EDirection> get_possible_directions(const CPosition & position, const CMap & map) ;
+    [[nodiscard]] static std::vector<EDirection> get_possible_directions(const CPosition & position, const CMap & map);
+
+    /**
+     * Chooses one of the possible directions but the unwanted one
+     * @param[in] unwanted_direction Direction which is not acceptable
+     * @param[in] current_position Current position of the object
+     * @param[in] map Map, on which is the object located
+     * @returns One of the directions possible and acceptable, or EDirection::NONE if there is no such direction
+     */
+    static EDirection choose_different_direction(const EDirection & unwanted_direction,
+                                                 const CPosition & current_position, const CMap & map);
 };

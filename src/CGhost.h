@@ -10,7 +10,7 @@
 #include "EMovingModes.h"
 
 /**
- * Derived class of dynamic object, representing a ghost
+ * Class representing pacman enemies, the ghosts
  */
 class CGhost {
   public:
@@ -30,6 +30,7 @@ class CGhost {
         m_speed = other.m_speed;
         m_is_being_hunted = other.m_is_being_hunted;
         m_moving_mode = other.m_moving_mode->clone();
+
         for (const auto & mode : other.m_moving_modes) {
             m_moving_modes.emplace(mode.first, mode.second->clone());
         }
@@ -47,12 +48,6 @@ class CGhost {
      * @param[in] speed Speed of the ghost
      */
     void activate_moving_mode(const EMovingMode & moving_mode, int speed);
-
-    /**
-     * Speed setter
-     * @param[in] new_speed New speed to be set
-     */
-    void set_speed(int new_speed);
 
     /**
      * Speed getter

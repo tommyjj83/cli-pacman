@@ -7,6 +7,10 @@
 #include "CTeleport.h"
 
 void CTeleport::print(std::ostream & os, const CObjectsAppearance & appearance) {
+    if (!os) {
+        return;
+    }
+
     os << appearance.get_appearance("TELEPORT");
 }
 

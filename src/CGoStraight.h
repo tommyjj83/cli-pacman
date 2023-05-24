@@ -8,7 +8,8 @@
 #include "CMove.h"
 
 /**
- * Derived class from CMove, implementing simple moving method, where object just goes straight until it hits the wall
+ * Derived class from CMove, implementing simple moving method, where object just goes straight until it hits the wall,
+ * then changes direction
  */
 class CGoStraight : public CMove {
   public:
@@ -19,13 +20,13 @@ class CGoStraight : public CMove {
     /**
      * Determines new position of the character. This does not change the position, just suggests one.
      *      Object using this method will move forward until it hits the wall. When it does so, it chooses one of the
-     *      possible ways to continue. Does not change the direction, just suggests next position.
-     * @param[in] current_position Current position of the object, which new position should be determined
+     *      possible ways to continue.
+     * @param[in] starting_position Current position of the object, which new position should be determined
      * @param[in] direction Current direction of the object
      * @param[in] pacman_position Current position of PacMan
      * @param[in] map Map, on which is the game happening
-     * @returns Suggested new position of the object, or @current_position, if there in not possible way
+     * @returns Suggested new position of the object, or starting_position, if there is no possible way to go
      */
-    [[nodiscard]] CPosition move(const CPosition & current_position, const EDirection & direction,
+    [[nodiscard]] CPosition move(const CPosition & starting_position, const EDirection & direction,
                                  const CPosition & pacman_position, const CMap & map) const override;
 };

@@ -20,7 +20,11 @@ bool CPacMan::pick_item(CField & field) {
 }
 
 
-void CPacMan::print(std::ostream & os, const CObjectsAppearance & appearance) {
+void CPacMan::print(ostream & os, const CObjectsAppearance & appearance) {
+    if (!os) {
+        return;
+    }
+
     os << appearance.get_appearance("PACMAN");
 }
 

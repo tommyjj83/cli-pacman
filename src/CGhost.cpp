@@ -10,6 +10,7 @@ CPosition CGhost::get_next_position(const CMap & map, const CPosition & pacman_p
     CPosition new_position = m_moving_mode->move(m_position, m_direction, pacman_position, map);
 
     // This just changes position according to new position
+    // This position has to be valid, because it's checked in all move methods
     if (new_position == m_position) {
         m_direction = EDirection::NONE;
     } else if (new_position == m_position + EDirection::LEFT) {
@@ -27,6 +28,10 @@ CPosition CGhost::get_next_position(const CMap & map, const CPosition & pacman_p
 
 
 void CGhost::print(std::ostream & os, const CObjectsAppearance & appearance) const {
+    if (!os) {
+        return;
+    }
+
     if (m_is_being_hunted) {
         os << appearance.get_appearance("VULNERABLE_GHOST");
     } else {
@@ -51,11 +56,6 @@ void CGhost::activate_moving_mode(const EMovingMode & moving_mode, int speed) {
             m_is_being_hunted = true;
             break;
     }
-}
-
-
-void CGhost::set_speed(int new_speed) {
-    m_speed = new_speed;
 }
 
 

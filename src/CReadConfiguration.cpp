@@ -17,10 +17,10 @@
 using namespace std;
 
 void CReadConfiguration::load_appearance(const CInterface & interface, CObjectsAppearance & appearance) {
-    ifstream input_file("appearance_config.txt", ios::in);
+    ifstream input_file("appearance.conf", ios::in);
 
     if (!input_file) {
-        interface.print_message("No file \'appearance_config.txt\' found.");
+        interface.print_message("No file \'appearance.conf\' found.");
         return;
     }
 
@@ -49,7 +49,7 @@ void CReadConfiguration::load_appearance(const CInterface & interface, CObjectsA
             continue;
         }
 
-        interface.print_message("OK: " + new_appearance.first + '\'' + new_appearance.second + '\'');
+        interface.print_message("OK: " + new_appearance.first + " \'" + new_appearance.second + '\'');
     }
 
     interface.print_message("\nRead successful. New appearance:\n");
@@ -62,7 +62,7 @@ shared_ptr<CGame> CReadConfiguration::load_map(const CInterface & interface, con
     vector<string> lines;
 
     try {
-        lines = read_map_file("map_config.txt");
+        lines = read_map_file("map.conf");
     } catch (const exception & e) {
         interface.print_message(e.what());
 
@@ -80,10 +80,10 @@ shared_ptr<CGame> CReadConfiguration::load_map(const CInterface & interface, con
 
 
 CGameSettings CReadConfiguration::load_settings(const CInterface & interface) {
-    ifstream input_file("game_settings_config.txt", ios::in);
+    ifstream input_file("settings.conf", ios::in);
 
     if (!input_file) {
-        throw logic_error("No file \'game_settings_config.txt\' found.");
+        throw logic_error("No file \'settings.conf\' found.");
     }
 
     CGameSettings new_settings;
@@ -101,7 +101,7 @@ CGameSettings CReadConfiguration::load_settings(const CInterface & interface) {
         istringstream iss{line};
         iss >> to_set;
         if (!(iss >> value)) {
-            interface.print_message("There has to be a number after TO_SET. Format: TO_SET VALUE");
+            interface.print_message("There has to be a number after \'" + to_set + "\'. Format: TO_SET VALUE");
             continue;
         }
 
@@ -115,12 +115,15 @@ CGameSettings CReadConfiguration::load_settings(const CInterface & interface) {
         }
 
         if (new_settings.change_value(to_set, value) == false) {
-            interface.print_message("Settings does not exist or value is out of range");
+            interface.print_message("Settings \'" + to_set + " " + to_string(value) +"\' does not exist "
+                                                                                     "or value is out of range");
+        } else {
+            interface.print_message("OK: " + to_set + " " + to_string(value));
         }
     }
 
-    interface.print_message("\nRead successful. New settings:\n");
-    interface.print_settings(new_settings);
+    interface.print_message("\nRead successful.");
+    new_settings.print(interface.m_os);
 
     return new_settings;
 }
@@ -148,30 +151,30 @@ pair<string, char> CReadConfiguration::parse_line(const string & line) {
     iss >> object >> buffer[0];
 
     if (buffer[0] != '\'' || iss.eof()) {
-        throw std::invalid_argument("Incorrect format. Format: PACMAN '#'\tHINT: Appearance must be inside \'\'");
+        throw logic_error("Incorrect format. Format: PACMAN '#'\tHINT: Appearance must be inside \'\'");
     }
 
     object_appearance = iss.get();
 
     if (object_appearance == '\n' || object_appearance == '\t') {
-        throw std::invalid_argument("Newline and tab is not allowed as an objects appearance.");
+        throw logic_error("Newline and tab is not allowed as an objects appearance.");
     }
 
     if (iss.eof()) {
-        throw std::invalid_argument("Incorrect format. Format (example): PACMAN '#'\tHINT: Missing appearance");
+        throw logic_error("Incorrect format. Format (example): PACMAN '#'\tHINT: Missing appearance");
     }
 
     buffer[1] = iss.get();
 
     if (buffer[1] != '\'') {
-        throw std::invalid_argument("Incorrect format. Format: PACMAN '#'.\tHINT: Missing ending \'");
+        throw logic_error("Incorrect format. Format: PACMAN '#'.\tHINT: Missing ending \'");
     }
 
     iss >> buffer[2];
 
     if (!iss.eof()) {
-        throw std::invalid_argument("Incorrect format. Format: PACMAN '#'\t"
-                                    "HINT: Unexpected character at the end of the line.");
+        throw logic_error("Incorrect format. Format: PACMAN '#'\t"
+                               "HINT: Unexpected character at the end of the line.");
     }
 
     return make_pair(object, object_appearance);
@@ -182,7 +185,7 @@ std::vector<std::string> CReadConfiguration::read_map_file(const std::string & i
     ifstream input_file(infile, ios::in);
 
     if (!input_file) {
-        throw std::logic_error("No file map_config.txt found.");
+        throw std::logic_error("No file map.conf found.");
     }
 
     vector<string> lines;
@@ -251,7 +254,7 @@ shared_ptr<CField> CReadConfiguration::create_field(const string & object, size_
 
 
     if (object == "CHERRY") {
-        new_field->add_static_object(CCherry{settings.objects_ttl});
+        new_field->add_static_object(CCherry{settings.bonuses_time});
 
     } else if (object == "COIN") {
         // Coin needs to stay as long as possible
@@ -270,11 +273,11 @@ shared_ptr<CField> CReadConfiguration::create_field(const string & object, size_
         new_game.add_ghost(make_shared<CGhost>(new_object));
 
     } else if (object == "GUN") {
-        new_field->add_static_object(CGun{settings.objects_ttl});
+        new_field->add_static_object(CGun{settings.bonuses_time});
 
     } else if (object == "PACMAN") {
         if (new_game.m_pacman != nullptr) {
-            throw logic_error("Only one pacman is allowed.");
+            throw logic_error("Only one pacman is allowed!");
         }
 
         CPacMan new_object{3, settings.pacman_speed};
@@ -313,10 +316,10 @@ bool CReadConfiguration::handle_teleports(const std::vector<std::string> & strin
             }
 
             // I have two teleports to join, so new fields are created
-            new_field.add_static_object(CTeleport{CPosition{x, y}, settings.objects_ttl});
+            new_field.add_static_object(CTeleport{CPosition{x, y}, settings.bonuses_time});
             map.set_field(position_of_first, make_shared<CField>(new_field));
             // This basically changes the static object to a new one (other side of the teleport)
-            new_field.add_static_object(CTeleport{position_of_first, settings.objects_ttl});
+            new_field.add_static_object(CTeleport{position_of_first, settings.bonuses_time});
             map.set_field(CPosition{x, y}, make_shared<CField>(new_field));
 
             was_first = false;
@@ -335,7 +338,7 @@ shared_ptr<CGame> CReadConfiguration::create_game(const CObjectsAppearance & app
     // Map HAS to be surrounded by walls
     char wall_character = appearance.get_appearance("WALL");
     if (!is_surrounded_by_walls(wall_character, map)) {
-        throw logic_error("Map must be surrounded by walls from all sides.");
+        throw logic_error("Map must be surrounded by walls from all sides!");
     }
 
     // Teleport needs a special treatment. It's validation and creation is more complicated than other objects, so it's

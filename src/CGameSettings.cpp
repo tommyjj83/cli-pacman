@@ -3,21 +3,10 @@
  * @date 5/19/23
  */
 
+#include <iomanip>
 #include "CGameSettings.h"
 
 using namespace std;
-
-void CGameSettings::initialize_default() {
-    ghost_speed = 120;
-    vulnerable_ghost_speed = 100;
-    pacman_speed = 110;
-    hunting_pacman_speed = 200;
-    hunting_time = 15;
-    objects_ttl = 15;
-    map_width = 20;
-    map_height = 20;
-    bonus_chance = 20;
-}
 
 
 bool CGameSettings::change_value(const string & to_change, int new_value) {
@@ -60,12 +49,12 @@ bool CGameSettings::change_value(const string & to_change, int new_value) {
         }
 
         hunting_time = new_value;
-    } else if (to_set == "OBJECTS_TTL") {
+    } else if (to_set == "BONUSES_TIME") {
         if (new_value < 1) {
             return false;
         }
 
-        objects_ttl = new_value;
+        bonuses_time = new_value;
     } else if (to_set == "MAP_WIDTH") {
         if (new_value < 10 || new_value > 80) {
             return false;
@@ -83,4 +72,22 @@ bool CGameSettings::change_value(const string & to_change, int new_value) {
     }
 
     return true;
+}
+
+
+void CGameSettings::print(ostream & os) const {
+    if (!os) {
+        return;
+    }
+
+    os << "Settings: " << endl;
+    os << "\tGHOST_SPEED: " << setprecision(3) << ghost_speed << endl;
+    os << "\tVULNERABLE_GHOST_SPEED: " << setprecision(3) << vulnerable_ghost_speed << endl;
+    os << "\tPACMAN_SPEED: " << setprecision(3) << pacman_speed << endl;
+    os << "\tHUNTING_PACMAN_SPEED: " << setprecision(3) << hunting_pacman_speed << endl;
+    os << "\tHUNTING_TIME: " << hunting_time << endl;
+    os << "\tBONUSES_TIME: " << bonuses_time << endl;
+    os << "\tBONUS_CHANCE: " << bonus_chance << endl;
+    os << "\tMAP_HEIGHT: " << map_height << endl;
+    os << "\tMAP_WIDTH: " << map_width << endl;
 }

@@ -25,6 +25,11 @@ class CTeleport : public CStaticObject {
         return std::make_unique<CTeleport>(*this);
     }
 
+    /**
+     * When called, it changes pacman position to position of second end of the teleport
+     * @param[in] pacman Pacman, who should teleport
+     * @returns True, if picking up was successful, false otherwise
+     */
     bool pick(CPacMan & pacman) override;
 
   private:

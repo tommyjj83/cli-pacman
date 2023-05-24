@@ -18,16 +18,16 @@ class CHuntPacman : public CMove {
 
     /**
      * Determines new position of the character. This does not change the position, just suggests one.
-     *      Object using this method will move the shortest way, which leads to Pacman.
-     *      Does not change the direction, just suggests next position.
-     * @param[in] current_position Current position of the object, which new position should be determined
+     *      Object using this method will move the shortest way, which leads to Pacman or in random direction if pacman
+     *      is unreachable.
+     * @param[in] starting_position Current position of the object, which new position should be determined
      * @param[in] direction Current direction of the object
      * @param[in] pacman_position Current position of PacMan
-     * @param[in] map Map, on which is the game happening
-     * @throws std::logic_error If Pacman is unreachable by the object
-     * @returns Suggested new position of the object
+     * @param[in] map Map, on which the game is happening
+     * @returns Suggested new position of the object which leads to pacman, or random touching position,
+     *      if pacman is unreachable
      */
-    [[nodiscard]] CPosition move(const CPosition & current_position, const EDirection & current_direction, const CPosition & pacman_position,
+    [[nodiscard]] CPosition move(const CPosition & starting_position, const EDirection & current_direction, const CPosition & pacman_position,
                    const CMap & map) const override;
 
   private:

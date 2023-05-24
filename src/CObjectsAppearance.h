@@ -9,7 +9,7 @@
 #include <string>
 
 /**
- * Class storing information about how does each object look like
+ * Class storing information about what the individual objects look like
  */
 class CObjectsAppearance {
   public:
@@ -24,7 +24,7 @@ class CObjectsAppearance {
      * Changes given objects appearance. Doesn't allow change, if two objects would have the same appearance.
      *      Object comparison is case insensitive.
      * @param[in] object Object, which appearance should be changed
-     * @param[in] new_value Value (character), which should be used as @object appearance
+     * @param[in] new_value Value (character), which should be used as objects appearance
      * @throws std::invalid_argument if object doesn't exist or two objects would have the same appearance
      */
     void change_appearance(const std::string & object, char new_value);
@@ -45,8 +45,16 @@ class CObjectsAppearance {
      */
     [[nodiscard]] std::string get_object(char appearance) const;
 
+    /**
+     * Method providing constant iterator to the beginning of map of appearances
+     * @returns Read-only iterator of the object-appearance pair
+     */
     [[nodiscard]] std::map<std::string, char>::const_iterator begin() const;
 
+    /**
+     * Method providing constant iterator to behind the end of map of appearances
+     * @returns Read-only (constant) iterator that points one past the last pair in the map of appearances
+     */
     [[nodiscard]] std::map<std::string, char>::const_iterator end() const;
 
   private:

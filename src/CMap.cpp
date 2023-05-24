@@ -8,14 +8,9 @@
 #include <limits>
 #include "CMap.h"
 
-#define MAX_FIELDS 100
+#define MAX_FIELDS_TO_TRY 100
 
 using namespace std;
-
-void CMap::set_map(const std::vector<std::vector<std::shared_ptr<CField>>> & new_map) {
-    m_fields = new_map;
-}
-
 
 shared_ptr<CField> CMap::get_field(const CPosition & position) const {
     // Here I assume, that each row has the same size(), and that size_t is unsigned, so not possible to be < 0
@@ -62,7 +57,7 @@ CPosition CMap::get_random_valid_position() const {
     while ((!position_is_valid(possible_position)
            || m_fields[possible_position.m_x][possible_position.m_y]->is_occupied(false)
            || m_fields[possible_position.m_x][possible_position.m_y]->is_occupied(true))
-           && counter < MAX_FIELDS) {
+           && counter < MAX_FIELDS_TO_TRY) {
         possible_position.m_x = rand() % rows_num;
         possible_position.m_y = rand() % column_num;
 

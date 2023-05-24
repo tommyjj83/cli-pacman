@@ -7,19 +7,19 @@
 
 using namespace std;
 
-CPosition CGoStraight::move(const CPosition & current_position, const EDirection & current_direction,
+CPosition CGoStraight::move(const CPosition & starting_position, const EDirection & current_direction,
                             const CPosition & pacman_position, const CMap & map) const {
-    if (map.position_is_valid(current_position + current_direction)) {
-        return current_position + current_direction;
+    if (map.position_is_valid(starting_position + current_direction) && current_direction != EDirection::NONE) {
+        return starting_position + current_direction;
     }
 
-    vector<EDirection> possible_directions = get_possible_directions(current_position, map);
+    vector<EDirection> possible_directions = get_possible_directions(starting_position, map);
 
     if (possible_directions.empty()) {
-        return current_position;
+        return starting_position;
     }
 
     // Returns current position plus one of the possible direction randomly chosen. These directions are valid, this is
     // ensured by the function get_possible_directions
-    return current_position + possible_directions[rand() % possible_directions.size()];
+    return starting_position + possible_directions[rand() % possible_directions.size()];
 }

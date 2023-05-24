@@ -5,33 +5,32 @@
 
 #include <queue>
 #include <set>
-#include <stdexcept>
 #include "CHuntPacman.h"
 
 using namespace std;
 
-CPosition CHuntPacman::move(const CPosition & current_position, const EDirection & current_direction, const CPosition & pacman_position,
-                  const CMap & map) const {
-    if (current_position == pacman_position) {
-        return current_position;
+CPosition CHuntPacman::move(const CPosition & starting_position, const EDirection & current_direction,
+                            const CPosition & pacman_position, const CMap & map) const {
+    if (starting_position == pacman_position) {
+        return starting_position;
     }
 
     queue<CNode> ways_to_go;
     set<CPosition> already_explored;
-    already_explored.emplace(current_position);
+    already_explored.emplace(starting_position);
 
-    vector<EDirection> possible_directions = get_possible_directions(current_position, map);
+    vector<EDirection> possible_directions = get_possible_directions(starting_position, map);
 
     // Here, first nodes are initialized. If pacman is right next to us, return his position. Else add this position to
     // the queue
     for (const auto & direction : possible_directions) {
-        if (current_position + direction == pacman_position) {
+        if (starting_position + direction == pacman_position) {
             return pacman_position;
         }
 
-        // Here the position cannot be already explored
+        // Here the position couldn't be already explored
 
-        ways_to_go.emplace(current_position + direction, direction);
+        ways_to_go.emplace(starting_position + direction, direction);
     }
 
     // Main logic of the algorithm
@@ -50,16 +49,16 @@ CPosition CHuntPacman::move(const CPosition & current_position, const EDirection
             }
 
             if (exploring_position == pacman_position) {
-                return current_position + position.m_original_direction;    // Return, which way should the object move
+                return starting_position + position.m_original_direction;    // Return, which way should the object move
             }
 
             already_explored.emplace(exploring_position);
-            ways_to_go.emplace( exploring_position, position.m_original_direction);
+            ways_to_go.emplace(exploring_position, position.m_original_direction);
         }
 
         ways_to_go.pop();
     }
 
-    // It should never get here. If it does, Pacman is unreachable by the object
-    throw logic_error("Path to Pacman not found.");
+    // It should never get here. If it does, Pacman is unreachable by the object and then just choose random direction
+    return starting_position + choose_different_direction(EDirection::NONE, starting_position, map);
 }

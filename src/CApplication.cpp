@@ -13,9 +13,12 @@ using namespace std;
 void CApplication::run() {
     m_game->create_game();
 
-    m_interface->print_message("Vítejte ve hře Pacman.\nZadejte příkazy, případně 'h' pro nápovědu:");
+    m_interface->print_message("Welcome to Pacman");
+    m_interface->print_message("Enter 'h' for help or for example 'n' for a new game and get ready to play!");
 
     while (m_is_running) {
+        m_interface->print_message("\nCommand:");
+
         vector<string> user_commands = m_interface->get_commands(false);
 
         // Here the commands should be valid and existing, which is checked by get_commands() function
@@ -30,6 +33,7 @@ void CApplication::run() {
     }
 
     if (m_game != nullptr && m_game->m_pacman != nullptr && m_game->m_pacman->get_score() > 0) {
+        m_interface->print_message("Save your score before you leave!");
         save_score();
     }
 }
@@ -38,7 +42,7 @@ void CApplication::run() {
 void CApplication::run_game() {
     while (m_is_running) {
         m_game->print(*m_interface);
-        m_interface->print_message("Aktualni skore: " + to_string(m_game->m_pacman->get_score()));
+        m_interface->print_message("Your current score: " + to_string(m_game->m_pacman->get_score()));
         m_interface->print_prompt_message();
 
         vector<string> user_commands = m_interface->get_commands(true);
@@ -58,15 +62,15 @@ void CApplication::run_game() {
 
         if (!m_game->there_is_a_coin()) {
             m_game->print(*m_interface);
-            m_interface->print_message("Všechny penízky sezbírány!");
+            m_interface->print_message("Good job, all coins have been collected!");
 
             size_t last_score = m_game->m_pacman->get_score();
             m_game->create_game();
             m_game->m_pacman->set_score(last_score);
 
-            m_interface->print_message("Nové kolo začíná!");
+            m_interface->print_message("\nNew round begins!");
         } else if (!m_game->m_pacman->is_alive()) {     // If user dies
-            m_interface->print_message("Bohužel jsi zemřel.  Ulož si své skóre:");
+            m_interface->print_message("Unfortunately, you died. But don't be sad, save your score and try again!");
             save_score();
             m_game->create_game();  // The game is automatically regenerated
             m_is_running = false;
@@ -89,16 +93,16 @@ void CApplication::play() {
 
 bool CApplication::execute_command(const string & command) {
     if (command == "GO_LEFT") {
-        CFunctionsDump::go_left(*m_game);
+        CFunctionsDump::go_left(*m_game->m_pacman);
 
     } else if (command == "GO_RIGHT") {
-        CFunctionsDump::go_right(*m_game);
+        CFunctionsDump::go_right(*m_game->m_pacman);
 
     } else if (command == "GO_UP") {
-        CFunctionsDump::go_up(*m_game);
+        CFunctionsDump::go_up(*m_game->m_pacman);
 
     } else if (command == "GO_DOWN") {
-        CFunctionsDump::go_down(*m_game);
+        CFunctionsDump::go_down(*m_game->m_pacman);
 
     } else if (command == "QUIT") {
         CFunctionsDump::quit(*this);
@@ -134,10 +138,13 @@ bool CApplication::execute_command(const string & command) {
     } else if (command == "DEFAULT") {
         CFunctionsDump::initialize_default(*m_game, *m_interface);
 
-    } else if (command == "PRINT_SCOREBOARD")
+    } else if (command == "PRINT_SCOREBOARD") {
         CFunctionsDump::print_scoreboard(*m_interface);
 
-    else {
+    } else if (command == "PRINT_SETTINGS") {
+        CFunctionsDump::print_settings(*m_interface, m_game->get_settings());
+
+    } else {
         return false;
     }
 
@@ -146,15 +153,15 @@ bool CApplication::execute_command(const string & command) {
 
 
 void CApplication::save_score() const {
-    ofstream output_file("scoreboard.txt", ios::app);
+    ofstream output_file("scoreboard", ios::app);
     if (!output_file) {
-        m_interface->print_message("Bohužel skóre nejde uložit.");
+        m_interface->print_message("unfortunately the score cannot be saved.");
         return;
     }
 
     size_t score = m_game->m_pacman->get_score();
 
-    m_interface->print_message("Zadej své jméno nebo přezdívku: ");
+    m_interface->print_message("Enter your name or nickname:");
     string name = m_interface->read_line();
     while (name.empty()) {
         name = m_interface->read_line();

@@ -21,10 +21,11 @@ class CCommandKeys {
      * Changes key of given command
      *      Command comparison is case insensitive.
      * @param[in] command Command, which key should be changed
-     * @param[in] new_key Value (character), which should be used as @commands key
+     * @param[in] new_key Value (character), which should be used as commands key
+     * @throws std::invalid_argument if an error when assigning occurred
      * @returns Returns true, if change was successful, false otherwise
      */
-    bool change_key(const std::string & command, char new_key);
+    [[maybe_unused]] bool change_key(const std::string & command, char new_key);
 
     /**
      * Searches and returns key of given command
@@ -43,14 +44,14 @@ class CCommandKeys {
     [[nodiscard]] std::string get_command(char key) const;
 
     /**
-     * Provides iterator to the beginning of the keys map
-     * @returns Iterator to the beginning of the keys map
+     * Provides read-only iterator to the beginning of the map of the keys
+     * @returns Read-only iterator to the beginning of the map of the keys
      */
     [[nodiscard]] std::map<std::string, char>::const_iterator begin() const;
 
     /**
-     * Provides iterator to behind the end of the keys map
-     * @returns Iterator to behind the end of the keys map
+     * Provides read_only iterator to behind the end of the keys map
+     * @returns Read-only iterator to behind the end of the keys map
      */
     [[nodiscard]] std::map<std::string, char>::const_iterator end() const;
 
@@ -70,8 +71,8 @@ class CCommandKeys {
     /** @var Map storing keys and its corresponding commands */
     std::map<char, std::string> m_commands;
     /** @var Map storing availability of commands during run of the application
-     * First element of the pair is the command name, second a pair of two bool flags, where first indicates, whether
-     * it is allowed in the application mode, second if it is allowed in the game mode
+     *      First element of the pair is the command name, second is a pair of two bool flags, where first indicates,
+     *      whether it is allowed in the application mode, second if it is allowed in the game mode
      */
     std::map<std::string, std::pair<bool, bool>> m_command_availability;
 };

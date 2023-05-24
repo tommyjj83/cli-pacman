@@ -26,7 +26,7 @@ void CCommandKeys::initialize_default() {
     m_keys.emplace("LOAD_SETTINGS", '3');
     m_keys.emplace("DEFAULT", 'r');
     m_keys.emplace("PRINT_SCOREBOARD", 'm');
-
+    m_keys.emplace("PRINT_SETTINGS", 'o');
 
     m_commands.clear();
 
@@ -44,6 +44,7 @@ void CCommandKeys::initialize_default() {
     m_commands.emplace('3', "LOAD_SETTINGS");
     m_commands.emplace('r', "DEFAULT");
     m_commands.emplace('m', "PRINT_SCOREBOARD");
+    m_commands.emplace('o', "PRINT_SETTINGS");
 
     // This cannot change
     m_command_availability.emplace("GO_LEFT", make_pair(false, true));
@@ -60,10 +61,11 @@ void CCommandKeys::initialize_default() {
     m_command_availability.emplace("LOAD_SETTINGS", make_pair(true, false));
     m_command_availability.emplace("DEFAULT", make_pair(true, false));
     m_command_availability.emplace("PRINT_SCOREBOARD", make_pair(true, false));
+    m_command_availability.emplace("PRINT_SETTINGS", make_pair(true, true));
 }
 
 
-bool CCommandKeys::change_key(const string & command, char new_key) {
+[[maybe_unused]] bool CCommandKeys::change_key(const string & command, char new_key) {
     string to_change = command;
     transform(to_change.begin(), to_change.end(), to_change.begin(), ::toupper);
 

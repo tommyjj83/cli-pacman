@@ -8,6 +8,10 @@
 #include "CPacMan.h"
 
 void CCoin::print(std::ostream & os, const CObjectsAppearance & appearance) {
+    if (!os) {
+        return;
+    }
+
     os << appearance.get_appearance("COIN");
 }
 

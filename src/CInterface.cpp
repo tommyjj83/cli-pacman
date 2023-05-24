@@ -47,7 +47,7 @@ vector<string> CInterface::get_commands(bool game_is_on) const {
 
             // If the command isn't available in this state of the application
             if (!m_command_keys.command_is_available(command, game_is_on)) {
-                print_message("Command " + command + " not available in this state.");
+                print_message("Command " + command + " is unfortunately not available at this stage.");
                 continue;
             }
 
@@ -86,7 +86,7 @@ vector<char> CInterface::parse_line(const std::string & line) const {
 
         // Check, if length is valid, if so add it to the vector
         if (command.length() > 1) {
-            print_message("Unknown key: " + command);
+            print_message("Unknown command for: " + command);
             continue;
         }
 
@@ -111,7 +111,7 @@ void CInterface::print_prompt_message() const {
         return;
     }
 
-    m_os << "Zadej další příkazy:" << endl;
+    m_os << "Enter command:" << endl;
 }
 
 
@@ -120,13 +120,13 @@ void CInterface::print_help() const {
         return;
     }
 
-    m_os << "Možnosti:" << endl;
+    m_os << "Options:" << endl;
 
-    m_os << "\tVypiš vzhled věcí a postav: " << m_command_keys.get_key("PRINT_APPEARANCES") << endl;
+    m_os << "\tNew game: " << m_command_keys.get_key("START_GAME") << endl;
 
-    m_os << "\tVypiš příkazy: " << m_command_keys.get_key("PRINT_COMMANDS") << endl;
+    m_os << "\tPrint commands: " << m_command_keys.get_key("PRINT_COMMANDS") << endl;
 
-    m_os << "\tKonec hry/aplikace: " << m_command_keys.get_key("QUIT") << endl;
+    m_os << "\tEnd of game/application: " << m_command_keys.get_key("QUIT") << endl;
 }
 
 
@@ -135,7 +135,7 @@ void CInterface::print_commands() const {
         return;
     }
 
-    m_os << "Jednotlivé příkazy:" << endl;
+    m_os << "Commands:" << endl;
 
     for (const auto & command : m_command_keys) {
         m_os << "\t" << command.first << " " << command.second << endl;
@@ -148,19 +148,9 @@ void CInterface::print_appearances() const {
         return;
     }
 
-    m_os << "Vzhled jednotlivých objektů:" << endl;
+    m_os << "Appearance of objects:" << endl;
 
     for (const auto & appearance : m_appearance) {
         m_os << "\t" << appearance.first << " '" << appearance.second << "'" << endl;
     }
-}
-
-void CInterface::print_settings(const CGameSettings & settings) const {
-    m_os << "Nastavení: " << endl;
-    m_os << "\tNormal ghost speed: " << setprecision(3) << settings.ghost_speed << endl;
-    m_os << "\tVulnerable ghost speed: " << setprecision(3) << settings.vulnerable_ghost_speed << endl;
-    m_os << "\tNormal pacman speed: " << setprecision(3) << settings.pacman_speed << endl;
-    m_os << "\tHunting pacman speed: " << setprecision(3) << settings.hunting_pacman_speed << endl;
-    m_os << "\tHunting time: " << settings.hunting_time << endl;
-    m_os << "\tObjects time to live: " << settings.objects_ttl << endl;
 }

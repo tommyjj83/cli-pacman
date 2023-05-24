@@ -36,14 +36,9 @@ class CGame {
     /**
      * Prints out the game state
      * @param[in] interface Interface using which the game will be printed
+     * @throws std::logic_error if a ghost should be printed, but there should be none on the map
      */
     void print(const CInterface & interface) const;
-
-    /**
-     * Map getter
-     * @returns Returns m_map
-     */
-    [[nodiscard]] const CMap & get_map() const;
 
     /**
      * Map setter
@@ -59,7 +54,6 @@ class CGame {
 
     /**
      * Function handles updates after every round
-     * @throws std::logic_error if field was not found on the map in CGame::swap_positions().
      */
     void update();
 
@@ -86,13 +80,13 @@ class CGame {
      */
     [[nodiscard]] bool there_is_a_coin() const;
 
-    /** @var Pointer to the main character */
+    /** @var Shared pointer to the main character */
     std::shared_ptr<CPacMan> m_pacman;
 
   private:
     /** @var A map on which the game is happening */
     CMap m_map;
-    /** @var A vector storing CDynamicObjects that are currently present in the game */
+    /** @var A vector storing CGhosts that are currently present in the game */
     std::vector<std::shared_ptr<CGhost>> m_ghosts{};
     /** @var A settings of a game */
     CGameSettings m_settings;
@@ -143,7 +137,7 @@ class CGame {
      * This method handles, when pacman collides with a ghost. This function assumes, that both ghost and a pacman
      *      are on the same field
      */
-    void pacman_collision() const;
+    void pacman_collision();
 
     /**
      * Creates a map of given size
@@ -174,4 +168,14 @@ class CGame {
      * Method, that handles adding static items to the game. Probability of adding one is set by game settings
      */
     void add_static_item() const;
+
+    /**
+     * Method, that handles pacman movement
+     */
+    void change_pacman_position();
+
+    /**
+     * Method, that handles movement of ghosts
+     */
+    void change_ghosts_positions();
 };

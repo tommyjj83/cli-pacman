@@ -23,5 +23,10 @@ class CCherry : public CStaticObject {
         return std::make_unique<CCherry>(*this);
     }
 
+    /**
+     * When called, it increases pacman lives by one
+     * @param[in] pacman Pacman, who should pick up a cherry
+     * @returns True, if picking up was successful, false otherwise
+     */
     bool pick(CPacMan & character) override;
 };

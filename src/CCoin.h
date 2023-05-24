@@ -23,5 +23,10 @@ class CCoin : public CStaticObject {
         return std::make_unique<CCoin>(*this);
     }
 
+    /**
+     * When called, it increases pacman score by one
+     * @param[in] pacman Pacman, who should pick up a coin
+     * @returns True, if picking up was successful, false otherwise
+     */
     bool pick(CPacMan & pacman) override;
 };

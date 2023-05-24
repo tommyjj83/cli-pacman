@@ -72,10 +72,10 @@ class CInterface {
     void print_commands() const;
 
     /**
-     * Prints out settings
-     * @param[in] settings Settings to be printed
+     * This method trims initial and ending whitespaces
+     * @param[in, out] line Line to be trimmed, trimmed line is returned in this variable
      */
-    void print_settings(const CGameSettings & settings) const;
+    static void trim_line(std::string & line);
 
     /** @var Input stream */
     std::istream & m_is;
@@ -87,12 +87,6 @@ class CInterface {
   private:
     /** @var Stores keys of each command */
     CCommandKeys m_command_keys{};
-
-    /**
-     * This method trims initial and ending whitespaces
-     * @param[in, out] line Line to be trimmed, trimmed line is returned in this variable
-     */
-    static void trim_line(std::string & line);
 
     /**
      * Method parses line with commands

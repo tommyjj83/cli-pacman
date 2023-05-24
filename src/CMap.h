@@ -60,12 +60,6 @@ class CMap {
     ~CMap() = default;
 
     /**
-     * Sets map
-     * @param[in] new_map New map to be set
-     */
-    void set_map(const std::vector<std::vector<std::shared_ptr<CField>>> & new_map);
-
-    /**
      * Checks if given position is accessible (is on the map and field on the given position is not a wall)
      * @param[in] position Position to be checked
      * @returns Returns true, if position is valid (is on the map and field on the given position is not a wall),
@@ -74,9 +68,8 @@ class CMap {
     [[nodiscard]] bool position_is_valid(const CPosition & position) const;
 
     /**
-     * This method returns shared pointer to a field on given coordinates
+     * This method returns shared pointer to a field with given coordinates
      * @param[in] position Position of desired field
-     * @throws std::out_of_range if indexes are not on the map
      * @returns Shared pointer to a field located on given coordinates, or nullptr if position is out of the map
      */
     [[nodiscard]] std::shared_ptr<CField> get_field(const CPosition & position) const;
