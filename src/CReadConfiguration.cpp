@@ -145,7 +145,7 @@ void CReadConfiguration::trim_line(std::string & line) {
 pair<string, char> CReadConfiguration::parse_line(const string & line) {
     string object;
     char object_appearance;
-    char buffer[3]; // [0] '    [1] '   [2] *empty*
+    char buffer[3] = {}; // [0] '    [1] '   [2] *empty*
 
     istringstream iss{line};
     iss >> object >> buffer[0];
