@@ -11,7 +11,7 @@ using namespace std;
 
 string CInterface::read_line() const {
     if (!m_is) {
-        return "";
+        throw runtime_error("EOF reached in the input stream");
     }
 
     string line;

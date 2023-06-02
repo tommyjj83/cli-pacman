@@ -55,8 +55,8 @@ class CInterface {
     [[nodiscard]] std::vector<std::string> get_commands(bool game_is_on) const;
 
     /**
-     * Loads a line from the input stream. If input stream is not available, returns empty string.
-     *      Leading and ending whitespaces are deleted
+     * Loads a line from the input stream. Leading and ending whitespaces are deleted
+     * @throws std::runtime_error If end of file was reached in the input stream
      * @returns A string read from the input stream
      */
     [[nodiscard]] std::string read_line() const;

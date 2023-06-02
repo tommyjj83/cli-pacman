@@ -15,6 +15,9 @@ int main() {
 
         cout << "Thanks for playing :)" << endl;
 
+    } catch (const runtime_error & e) {
+        cout << e.what() << endl;
+        cout << "Thanks for playing :)" << endl;
     } catch (const exception & e) {
         cerr << "Unexpected error occurred: " << endl;
         cerr << e.what() << endl;

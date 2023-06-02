@@ -40,6 +40,8 @@ void CApplication::run() {
 
 
 void CApplication::run_game() {
+    bool game_command_was_inserted = false;
+
     while (m_is_running) {
         m_game->print(*m_interface);
         m_interface->print_message("Your current score: " + to_string(m_game->m_pacman->get_score()));
@@ -48,6 +50,10 @@ void CApplication::run_game() {
         vector<string> user_commands = m_interface->get_commands(true);
         // Here the commands should be valid and existing, which is checked by get_commands() function
         for (const string & command : user_commands) {
+            if (command == "GO_LEFT" || command == "GO_UP" || command == "GO_RIGHT" || command == "GO_DOWN") {
+                game_command_was_inserted = true;
+            }
+
             execute_command(command);
         }
 
@@ -57,6 +63,11 @@ void CApplication::run_game() {
             m_is_running = true;
             break;
         }
+
+        if (!game_command_was_inserted) {
+            continue;
+        }
+        game_command_was_inserted = false;
 
         m_game->update();
 
@@ -155,7 +166,7 @@ bool CApplication::execute_command(const string & command) {
 void CApplication::save_score() const {
     ofstream output_file("scoreboard", ios::app);
     if (!output_file) {
-        m_interface->print_message("unfortunately the score cannot be saved.");
+        m_interface->print_message("Unfortunately the score cannot be saved.");
         return;
     }
 

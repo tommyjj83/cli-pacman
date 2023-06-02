@@ -24,9 +24,12 @@ jarosto4: $(OBJS)
 doc: Doxyfile $(HDRS)
 	doxygen Doxyfile
 
-
 .PHONY: clean
 clean:
 	rm -f src/*.o jarosto4 *.conf scoreboard
 	rm -rf doc/
 
+deps:
+	$(CXX) -MM src/*.cpp > Makefile.d
+
+-include Makefile.d
