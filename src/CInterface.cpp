@@ -41,13 +41,13 @@ vector<string> CInterface::get_commands(bool game_is_on) const {
 
             // If command was not found
             if (command.empty()) {
-                print_message("Command for '" + string{key} + "' not found.");
+                print_message("Command for '" + string{key} + "' not found.\n");
                 continue;
             }
 
             // If the command isn't available in this state of the application
             if (!m_command_keys.command_is_available(command, game_is_on)) {
-                print_message("Command " + command + " is unfortunately not available at this stage.");
+                print_message("Command " + command + " is unfortunately not available at this stage.\n");
                 continue;
             }
 
@@ -86,7 +86,7 @@ vector<char> CInterface::parse_line(const std::string & line) const {
 
         // Check, if length is valid, if so add it to the vector
         if (command.length() > 1) {
-            print_message("Unknown command for: " + command);
+            print_message("Unknown command for: " + command + "\n");
             continue;
         }
 
@@ -102,7 +102,7 @@ void CInterface::print_message(const std::string & message) const {
         return;
     }
 
-    m_os << message << endl;
+    m_os << message;
 }
 
 
@@ -111,7 +111,7 @@ void CInterface::print_prompt_message() const {
         return;
     }
 
-    m_os << "Enter command:" << endl;
+    m_os << "Enter command: ";
 }
 
 

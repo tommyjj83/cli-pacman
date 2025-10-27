@@ -70,11 +70,11 @@ shared_ptr<CGame> CFunctionsDump::load_map(const CInterface & interface, const C
     }
 
     interface.print_message("Load successful, but note, that executing this command overwrites all progress you made. "
-                            "Do you want to continue? y/n");
+                            "Do you want to continue? y/n\n");
 
     string answer = interface.read_line();
     while (answer != "y" && answer != "Y" && answer != "n" && answer != "N") {
-        interface.print_message("Options: y-yes, n-no");
+        interface.print_message("Options: y-yes, n-no\n");
         answer = interface.read_line();
     }
 
@@ -82,7 +82,7 @@ shared_ptr<CGame> CFunctionsDump::load_map(const CInterface & interface, const C
         return nullptr;
     }
 
-    interface.print_message("New game loaded!");
+    interface.print_message("New game loaded!\n");
 
     return game;
 }
@@ -95,11 +95,11 @@ shared_ptr<CGame> CFunctionsDump::load_settings(const CInterface & interface) {
         string answer;
         interface.print_message("\nNew settings loaded. However, if you want to start using it, a new game must be "
                                 "generated. This action is irreversible and deletes any previous progress. "
-                                "Do you want to continue? y/n");
+                                "Do you want to continue? y/n\n");
 
         answer = interface.read_line();
         while (answer != "y" && answer != "Y" && answer != "n" && answer != "N") {
-            interface.print_message("Options: y-yes, n-no");
+            interface.print_message("Options: y-yes, n-no\n");
             answer = interface.read_line();
         }
 
@@ -112,12 +112,12 @@ shared_ptr<CGame> CFunctionsDump::load_settings(const CInterface & interface) {
         new_game->set_settings(settings);
         new_game->create_game();
 
-        interface.print_message("Success. Everything is ready!");
+        interface.print_message("Success. Everything is ready!\n");
 
         return new_game;
 
     } catch (const exception & e) {
-        interface.print_message(e.what());
+        interface.print_message(std::string(e.what()) + "\n");
     }
 
     return nullptr;
@@ -126,11 +126,11 @@ shared_ptr<CGame> CFunctionsDump::load_settings(const CInterface & interface) {
 
 void CFunctionsDump::initialize_default(CGame & game, CInterface & interface) {
     interface.print_message("Executing this command deletes all settings and overwrites all progress you made. "
-                            "Do you want to continue? y/n");
+                            "Do you want to continue? y/n\n");
 
     string answer = interface.read_line();
     while (answer != "y" && answer != "Y" && answer != "n" && answer != "N") {
-        interface.print_message("Options: y-yes, n-no");
+        interface.print_message("Options: y-yes, n-no\n");
         answer = interface.read_line();
     }
 
@@ -143,14 +143,14 @@ void CFunctionsDump::initialize_default(CGame & game, CInterface & interface) {
     game.create_game();
     interface.m_appearance.initialize_default();
 
-    interface.print_message("Brand new...");
+    interface.print_message("Brand new...\n");
 }
 
 
 void CFunctionsDump::print_scoreboard(const CInterface & interface) {
     ifstream input_file("scoreboard");
     if (!input_file) {
-        interface.print_message("Unfortunately, the scoreboard is not available.");
+        interface.print_message("Unfortunately, the scoreboard is not available.\n");
         return;
     }
 
@@ -174,8 +174,8 @@ void CFunctionsDump::print_scoreboard(const CInterface & interface) {
 
         if (parts.size() < 2) {
             interface.print_message("Line in the file has invalid format (name or score is not present). "
-                                    "Results are not available. The line:");
-            interface.print_message(line);
+                                    "Results are not available. The line:\n");
+            interface.print_message(line + "\n");
 
             return;
         }
@@ -184,8 +184,8 @@ void CFunctionsDump::print_scoreboard(const CInterface & interface) {
         for (char letter : *(parts.end() - 1)) {
             if (!isdigit(letter)) {
                 interface.print_message("Line in the file has invalid format (doesn't end with a score). "
-                                        "Results are not available. The line:");
-                interface.print_message(line);
+                                        "Results are not available. The line:\n");
+                interface.print_message(line + "\n");
 
                 return;
             }
@@ -200,14 +200,14 @@ void CFunctionsDump::print_scoreboard(const CInterface & interface) {
     }
 
     if (results.empty()) {
-        interface.print_message("The scoreboard is empty! Let's go and snatch some points!");
+        interface.print_message("The scoreboard is empty! Let's go and snatch some points!\n");
         return;
     }
 
-    interface.print_message("The scoreboard:");
+    interface.print_message("The scoreboard:\n");
     int counter = 1;
     for (auto itr = results.begin(); itr != results.end() && counter < 11; itr++) {
-        interface.print_message(to_string(counter) + ". " + itr->second + " " + to_string(itr->first));
+        interface.print_message(to_string(counter) + ". " + itr->second + " " + to_string(itr->first) + "\n");
         counter++;
     }
 }

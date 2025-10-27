@@ -13,11 +13,11 @@ using namespace std;
 void CApplication::run() {
     m_game->create_game();
 
-    m_interface->print_message("Welcome to Pacman");
-    m_interface->print_message("Enter 'h' for help or for example 'n' for a new game and get ready to play!");
+    m_interface->print_message("Welcome to Pacman\n");
+    m_interface->print_message("Enter 'h' for help or for example 'n' for a new game and get ready to play!\n");
 
     while (m_is_running) {
-        m_interface->print_message("\nCommand:");
+        m_interface->print_prompt_message();
 
         vector<string> user_commands = m_interface->get_commands(false);
 
@@ -33,7 +33,7 @@ void CApplication::run() {
     }
 
     if (m_game != nullptr && m_game->m_pacman != nullptr && m_game->m_pacman->get_score() > 0) {
-        m_interface->print_message("Save your score before you leave!");
+        m_interface->print_message("Save your score before you leave!\n");
         save_score();
     }
 }
@@ -43,8 +43,9 @@ void CApplication::run_game() {
     bool game_command_was_inserted = false;
 
     while (m_is_running) {
+        m_interface->print_message("\n");
         m_game->print(*m_interface);
-        m_interface->print_message("Your current score: " + to_string(m_game->m_pacman->get_score()));
+        m_interface->print_message("Your current score: " + to_string(m_game->m_pacman->get_score()) + "\n");
         m_interface->print_prompt_message();
 
         vector<string> user_commands = m_interface->get_commands(true);
@@ -73,15 +74,15 @@ void CApplication::run_game() {
 
         if (!m_game->there_is_a_coin()) {
             m_game->print(*m_interface);
-            m_interface->print_message("Good job, all coins have been collected!");
+            m_interface->print_message("Good job, all coins have been collected!\n");
 
             size_t last_score = m_game->m_pacman->get_score();
             m_game->create_game();
             m_game->m_pacman->set_score(last_score);
 
-            m_interface->print_message("\nNew round begins!");
+            m_interface->print_message("\nNew round begins!\n");
         } else if (!m_game->m_pacman->is_alive()) {     // If user dies
-            m_interface->print_message("Unfortunately, you died. But don't be sad, save your score and try again!");
+            m_interface->print_message("Unfortunately, you died. But don't be sad, save your score and try again!\n");
             save_score();
             m_game->create_game();  // The game is automatically regenerated
             m_is_running = false;
@@ -126,9 +127,11 @@ bool CApplication::execute_command(const string & command) {
 
     } else if (command == "PRINT_APPEARANCES") {
         CFunctionsDump::print_appearances(*m_interface);
+        m_interface->print_message("\n");
 
     } else if (command == "PRINT_COMMANDS") {
         CFunctionsDump::print_commands(*m_interface);
+        m_interface->print_message("\n");
 
     } else if (command == "LOAD_APPEARANCES") {
         CFunctionsDump::load_appearances(*m_interface, m_interface->m_appearance);
@@ -151,9 +154,11 @@ bool CApplication::execute_command(const string & command) {
 
     } else if (command == "PRINT_SCOREBOARD") {
         CFunctionsDump::print_scoreboard(*m_interface);
+        m_interface->print_message("\n");
 
     } else if (command == "PRINT_SETTINGS") {
         CFunctionsDump::print_settings(*m_interface, m_game->get_settings());
+        m_interface->print_message("\n");
 
     } else {
         return false;
@@ -166,13 +171,13 @@ bool CApplication::execute_command(const string & command) {
 void CApplication::save_score() const {
     ofstream output_file("scoreboard", ios::app);
     if (!output_file) {
-        m_interface->print_message("Unfortunately the score cannot be saved.");
+        m_interface->print_message("Unfortunately the score cannot be saved.\n");
         return;
     }
 
     size_t score = m_game->m_pacman->get_score();
 
-    m_interface->print_message("Enter your name or nickname:");
+    m_interface->print_message("Enter your name or nickname:\n");
     string name = m_interface->read_line();
     while (name.empty()) {
         name = m_interface->read_line();

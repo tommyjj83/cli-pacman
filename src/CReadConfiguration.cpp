@@ -21,7 +21,7 @@ void CReadConfiguration::load_appearance(const CInterface & interface, CObjectsA
     ifstream input_file("appearance.conf", ios::in);
 
     if (!input_file) {
-        interface.print_message("No file \'appearance.conf\' found.");
+        interface.print_message("No file \'appearance.conf\' found.\n");
         return;
     }
 
@@ -38,7 +38,7 @@ void CReadConfiguration::load_appearance(const CInterface & interface, CObjectsA
         try {
             new_appearance = parse_line(line);
         } catch (const exception & e) {
-            interface.print_message(e.what());
+            interface.print_message(std::string(e.what()) + "\n");
             continue;
         }
 
@@ -46,14 +46,14 @@ void CReadConfiguration::load_appearance(const CInterface & interface, CObjectsA
         try {
             appearance.change_appearance(new_appearance.first, new_appearance.second);
         } catch (const exception & e) {
-            interface.print_message(e.what());
+            interface.print_message(std::string(e.what()) + "\n");
             continue;
         }
 
-        interface.print_message("OK: " + new_appearance.first + " \'" + new_appearance.second + '\'');
+        interface.print_message("OK: " + new_appearance.first + " \'" + new_appearance.second + "\'\n");
     }
 
-    interface.print_message("\nRead successful. New appearance:\n");
+    interface.print_message("\nRead successful. New appearance:\n\n");
     interface.print_appearances();
 }
 
@@ -65,7 +65,7 @@ shared_ptr<CGame> CReadConfiguration::load_map(const CInterface & interface, con
     try {
         lines = read_map_file("map.conf");
     } catch (const exception & e) {
-        interface.print_message(e.what());
+        interface.print_message(std::string(e.what()) + "\n");
 
         return nullptr;
     }
@@ -73,7 +73,7 @@ shared_ptr<CGame> CReadConfiguration::load_map(const CInterface & interface, con
     try {
         return create_game(appearance, lines, settings);
     } catch (const exception & e) {
-        interface.print_message(e.what());
+        interface.print_message(std::string(e.what()) + "\n");
 
         return nullptr;
     }
@@ -102,7 +102,7 @@ CGameSettings CReadConfiguration::load_settings(const CInterface & interface) {
         istringstream iss{line};
         iss >> to_set;
         if (!(iss >> value)) {
-            interface.print_message("There has to be a number after \'" + to_set + "\'. Format: TO_SET VALUE");
+            interface.print_message("There has to be a number after \'" + to_set + "\'. Format: TO_SET VALUE\n");
             continue;
         }
 
@@ -111,19 +111,19 @@ CGameSettings CReadConfiguration::load_settings(const CInterface & interface) {
         // Check if there were some invalid characters on the rest of the line
         if (!left_over.empty()) {
             left_over.clear();
-            interface.print_message("Invalid character at the end of the line. Format: TO_SET VALUE");
+            interface.print_message("Invalid character at the end of the line. Format: TO_SET VALUE\n");
             continue;
         }
 
         if (new_settings.change_value(to_set, value) == false) {
             interface.print_message("Settings \'" + to_set + " " + to_string(value) +"\' does not exist "
-                                                                                     "or value is out of range");
+                                                                                     "or value is out of range\n");
         } else {
-            interface.print_message("OK: " + to_set + " " + to_string(value));
+            interface.print_message("OK: " + to_set + " " + to_string(value) + "\n");
         }
     }
 
-    interface.print_message("\nRead successful.");
+    interface.print_message("\nRead successful.\n");
     new_settings.print(interface.m_os);
 
     return new_settings;
