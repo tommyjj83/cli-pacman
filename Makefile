@@ -1,21 +1,22 @@
 CXX=g++
 LD=g++
-CXXFLAGS=-std=c++17 -Wall -pedantic
+CXXFLAGS=-std=c++20 -O2 -Wall -pedantic
 HDRS=$(wildcard src/*.h)
 SRCS=$(wildcard src/*.cpp)
 OBJS=$(SRCS:src/%.cpp=src/%.o)
+TARGET=pacman
 
 .PHONY: all
 all: compile doc
 
 .PHONY: run
 run: compile
-	./jarosto4
+	./$(TARGET)
 
 .PHONY: compile
-compile: jarosto4
+compile: $(TARGET)
 
-jarosto4: $(OBJS)
+$(TARGET): $(OBJS)
 	$(LD) $(CXXFLAGS) -o $@ $^
 	
 %.o: %.cpp
@@ -26,7 +27,7 @@ doc: Doxyfile $(HDRS)
 
 .PHONY: clean
 clean:
-	rm -f src/*.o jarosto4 *.conf scoreboard
+	rm -f src/*.o $(TARGET) *.conf scoreboard
 	rm -rf doc/
 
 deps:
