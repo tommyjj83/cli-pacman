@@ -5,6 +5,7 @@
 
 #include <fstream>
 #include <sstream>
+#include <limits>
 #include "CCherry.h"
 #include "CCoin.h"
 #include "CGhost.h"
